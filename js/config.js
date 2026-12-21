@@ -7,9 +7,8 @@ window.KBA_CONFIG = {
   // link: cal.com/<username>/<slug>.
   calUsername: "kbainstalls",
   calOrigin: "https://app.cal.com",
-  // false: show a placeholder box instead of the Cal.com calendar (before the
-  // Cal.com links exist). Set to true once they do.
-  calReady: false,
+  // true: show the live Cal.com calendar. false: show a placeholder box instead.
+  calReady: true,
 
   prices: { perCar: 100, hardwirePerCar: 30, deposit: 30 },
   minutesPerCar: 90,
