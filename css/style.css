@@ -166,7 +166,8 @@ p { margin: 0 0 1em; }
 .cam-card .body { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .cam-card .body p { margin: 0; color: var(--ink-2); }
 .cam-card .btn { margin-top: auto; align-self: flex-start; }
-.placeholder-badge { align-self: flex-start; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #8a5a00; background: #fff3cd; border: 1px solid #f0d27a; border-radius: 6px; padding: 2px 8px; }
+.kit-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.kit-card > div { flex: 1 1 320px; }
 
 .cta-band { background: var(--ink); color: #fff; border-radius: 18px; padding: 32px 24px; text-align: center; }
 .cta-band p { color: #c9ced6; }
