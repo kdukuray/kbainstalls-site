@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recommended dash cams | KBA Installs</title>
+  <meta name="description" content="The dash cams KBA Installs recommends. Get one, then book your install.">
+  <meta name="theme-color" content="#121417">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="./"><span class="rec-dot" aria-hidden="true"></span>KBA Installs</a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav-hide-sm" href="./#prices">Prices</a>
+      <a class="nav-hide-sm" href="./#hours">Areas &amp; hours</a>
+      <a href="dashcams.html">Dash cams</a>
+      <a class="btn btn-primary btn-small book-link" href="./#book">Book</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="section">
+    <div class="wrap">
+      <h1 style="font-size:clamp(1.8rem,5vw,2.6rem)">Recommended dash cams</h1>
+      <p class="lead">No dash cam yet? These are the ones we recommend. Order one, and book your install once it arrives.</p>
+
+      <div class="grid grid-3" style="margin-top:28px">
+
+        <!--
+          HOW TO FILL IN A CARD
+          1. Video: replace the placeholder <div class="video">...</div> content with a YouTube embed, e.g.
+             <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Dash cam video" allowfullscreen loading="lazy"></iframe>
+          2. Name: replace the <h3> text.
+          3. Blurb: replace the <p> text (one line).
+          4. Buy link: replace href="#" with the store link and remove aria-disabled="true".
+          5. Delete the "Placeholder" badge.
+        -->
+
+        <article class="card cam-card">
+          <div class="video">Video explainer coming soon</div>
+          <div class="body">
+            <span class="placeholder-badge">Placeholder</span>
+            <h3>Dash cam #1 (to be picked)</h3>
+            <p>One-line blurb about this dash cam goes here.</p>
+            <a class="btn btn-ghost btn-small" href="#" aria-disabled="true" onclick="return false">Buy link coming soon</a>
+          </div>
+        </article>
+
+        <article class="card cam-card">
+          <div class="video">Video explainer coming soon</div>
+          <div class="body">
+            <span class="placeholder-badge">Placeholder</span>
+            <h3>Dash cam #2 (to be picked)</h3>
+            <p>One-line blurb about this dash cam goes here.</p>
+            <a class="btn btn-ghost btn-small" href="#" aria-disabled="true" onclick="return false">Buy link coming soon</a>
+          </div>
+        </article>
+
+        <article class="card cam-card">
+          <div class="video">Video explainer coming soon</div>
+          <div class="body">
+            <span class="placeholder-badge">Placeholder</span>
+            <h3>Dash cam #3 (to be picked)</h3>
+            <p>One-line blurb about this dash cam goes here.</p>
+            <a class="btn btn-ghost btn-small" href="#" aria-disabled="true" onclick="return false">Buy link coming soon</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" style="padding-bottom:56px">
+    <div class="wrap">
+      <div class="cta-band">
+        <h2>Got your dash cam?</h2>
+        <p>Book your install and we'll come to you.</p>
+        <a class="btn btn-primary book-link" href="./#book">Book your install once it arrives</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div><strong>KBA Installs</strong> · Mobile dash cam installation · NYC, Long Island and New Jersey</div>
+    <div><a href="./">Home</a></div>
+  </div>
+</footer>
+
+<script>
+  // Keep the area the customer picked, so the booking flow picks up where they left off.
+  (function () {
+    var area = new URLSearchParams(window.location.search).get("area");
+    if (!area || !/^[a-z-]+$/.test(area)) return;
+    document.querySelectorAll(".book-link").forEach(function (a) {
+      a.href = "./?area=" + encodeURIComponent(area) + "#book";
+    });
+  })();
+</script>
+</body>
+</html>

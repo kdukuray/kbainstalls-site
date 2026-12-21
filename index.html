@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KBA Installs | Mobile dash cam installation in NYC, Long Island and NJ</title>
+  <meta name="description" content="Mobile dash cam installs in the Bronx, Manhattan, Queens, Brooklyn, Long Island and New Jersey. $100 per car, hardwire +$30. Book online with a $30 deposit.">
+  <meta property="og:title" content="KBA Installs | Mobile dash cam installation">
+  <meta property="og:description" content="We come to you. Book your dash cam install online in a few taps.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#121417">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="./"><span class="rec-dot" aria-hidden="true"></span>KBA Installs</a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav-hide-sm" href="#prices">Prices</a>
+      <a class="nav-hide-sm" href="#hours">Areas &amp; hours</a>
+      <a href="dashcams.html">Dash cams</a>
+      <a class="btn btn-primary btn-small" href="#book">Book</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow"><span class="rec-dot" aria-hidden="true"></span>Mobile dash cam installs</div>
+      <h1>Your dash cam, installed where you park.</h1>
+      <p class="lead">We come to you in the Bronx, Manhattan, Queens, Brooklyn, Long Island and New Jersey. Pick your area, answer a few quick questions, and lock in your time with a $30 deposit.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#book">Book your install</a>
+        <a class="btn btn-ghost" href="dashcams.html">Need a dash cam?</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps-list">
+        <li><h3>Tell us about your install</h3><p class="muted">Your area, your dash cam, how many cars, and whether you want it hardwired.</p></li>
+        <li><h3>Pick a time and pay $30</h3><p class="muted">You only see open times for your area. The $30 deposit holds your spot.</p></li>
+        <li><h3>We come to you</h3><p class="muted">At your address or a meeting spot. You pay the rest when the install is done.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="prices" style="padding-top:0">
+    <div class="wrap">
+      <h2>Prices</h2>
+      <div class="grid grid-3">
+        <div class="card">
+          <h3>Standard install</h3>
+          <div class="price">$100 <small>per car</small></div>
+          <p class="muted">Your dash cam mounted and wired the clean way. About 1.5 hours per car.</p>
+        </div>
+        <div class="card">
+          <h3>Hardwire install</h3>
+          <div class="price">+$30 <small>per car</small></div>
+          <p class="muted">Wired into the fuse box so you're not using the lighter socket. Bring your own hardwire kit.</p>
+        </div>
+        <div class="card">
+          <h3>Deposit to book</h3>
+          <div class="price">$30</div>
+          <p class="muted">Paid online when you book and taken off your total. The rest is paid at the install.</p>
+        </div>
+      </div>
+      <p class="muted small" style="margin-top:14px">You can book 1 or 2 cars at a time. You need to have your dash cam before you book. Don't have one yet? <a href="dashcams.html">See the dash cams we recommend.</a></p>
+    </div>
+  </section>
+
+  <section class="section" id="hours" style="padding-top:0">
+    <div class="wrap">
+      <h2>Areas and hours</h2>
+      <p class="muted">All times are New York time. When you book, you'll only see the hours for your area.</p>
+      <table class="hours">
+        <thead><tr><th>Day</th><th>8 AM to 1 PM</th><th>2 PM to 6 PM</th></tr></thead>
+        <tbody>
+          <tr><td>Saturday</td><td><span class="area-tag">Bronx</span><span class="area-tag">Manhattan</span></td><td><span class="area-tag">New Jersey</span></td></tr>
+          <tr><td>Sunday</td><td><span class="area-tag">Queens</span><span class="area-tag">Long Island</span></td><td><span class="area-tag">Brooklyn</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="book" style="padding-top:0">
+    <div class="wrap">
+      <h2>Book your install</h2>
+      <div class="booking" id="booking">
+        <div class="booking-head">
+          <strong id="step-label">Step 1 of 5</strong>
+          <div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="booking-body">
+
+          <!-- 1. Area -->
+          <div class="step" data-step="area" data-n="1">
+            <h3>Where are you located?</h3>
+            <p class="hint">We'll show you the hours we're in your area.</p>
+            <div class="choices choices-3" id="area-choices"></div>
+          </div>
+
+          <!-- 2. Dash cam -->
+          <div class="step" data-step="hascam" data-n="2">
+            <h3>Do you already have a dash cam?</h3>
+            <p class="hint">You'll need it in hand on the day of the install.</p>
+            <div class="choices">
+              <button type="button" class="choice" data-hascam="yes">Yes, I have one</button>
+              <button type="button" class="choice" data-hascam="no">No, not yet<span class="sub">See the ones we recommend</span></button>
+            </div>
+            <div class="step-actions"><button type="button" class="link-btn" data-back>Back</button></div>
+          </div>
+
+          <!-- 2b. Which dash cam -->
+          <div class="step" data-step="model" data-n="2">
+            <h3>Which dash cam do you have?</h3>
+            <p class="hint">So we come prepared for your model.</p>
+            <div class="field">
+              <label for="cam-model">Dash cam model <span class="req">*</span></label>
+              <select id="cam-model" required>
+                <option value="">Choose your dash cam</option>
+              </select>
+            </div>
+            <div class="field" id="cam-other-wrap" hidden>
+              <label for="cam-other">Which one? <span class="req">*</span></label>
+              <input type="text" id="cam-other" maxlength="80" placeholder="Brand and model, e.g. Vantrue E1">
+            </div>
+            <label class="check"><input type="checkbox" id="cam-in-hand"> <span>I have my dash cam in hand. <span class="req">*</span></span></label>
+            <div class="step-actions">
+              <button type="button" class="link-btn" data-back>Back</button>
+              <button type="button" class="btn btn-primary" id="model-next" disabled>Continue</button>
+            </div>
+          </div>
+
+          <!-- 3. Cars -->
+          <div class="step" data-step="cars" data-n="3">
+            <h3>How many cars?</h3>
+            <p class="hint">Each car takes about 1.5 hours.</p>
+            <div class="choices">
+              <button type="button" class="choice" data-cars="1">1 car<span class="sub">About 1.5 hours</span></button>
+              <button type="button" class="choice" data-cars="2">2 cars<span class="sub">About 3 hours</span></button>
+            </div>
+            <div class="step-actions"><button type="button" class="link-btn" data-back>Back</button></div>
+          </div>
+
+          <!-- 4. Hardwire -->
+          <div class="step" data-step="hardwire" data-n="4">
+            <h3>Do you want a hardwire install?</h3>
+            <p class="hint">+$30 per car. Wired into the fuse box instead of the lighter socket.</p>
+            <div class="choices">
+              <button type="button" class="choice" data-hardwire="no">No, standard install</button>
+              <button type="button" class="choice" data-hardwire="yes">Yes, hardwire it<span class="sub">+$30 per car</span></button>
+            </div>
+            <div id="kit-wrap" hidden style="margin-top:18px">
+              <label class="check"><input type="checkbox" id="hardwire-kit"> <span>I have a hardwire kit. <span class="req">*</span></span></label>
+              <div class="note">If you don't have a hardwire kit at the appointment, we'll do a standard install instead.</div>
+            </div>
+            <div class="step-actions">
+              <button type="button" class="link-btn" data-back>Back</button>
+              <button type="button" class="btn btn-primary" id="hardwire-next" hidden disabled>Continue</button>
+            </div>
+          </div>
+
+          <!-- 5. Pick a time -->
+          <div class="step" data-step="book" data-n="5">
+            <h3>Pick a time</h3>
+            <p class="hint" id="book-hint"></p>
+            <div class="summary">
+              <div class="summary-box"><dl id="summary-list"></dl></div>
+              <div class="summary-box"><table class="bill" id="bill"></table></div>
+            </div>
+            <p class="muted small">Pick a time below, then enter your name, phone and the address or meeting spot, and pay the $30 deposit to confirm.</p>
+            <div class="step-actions" style="margin-top:0;margin-bottom:16px"><button type="button" class="link-btn" data-back>Change my answers</button></div>
+            <div id="cal-embed"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div><strong>KBA Installs</strong> · Mobile dash cam installation · NYC, Long Island and New Jersey</div>
+    <div><a href="dashcams.html">Recommended dash cams</a></div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/booking.js"></script>
+</body>
+</html>
