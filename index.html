@@ -19,7 +19,6 @@
     <a class="logo" href="./"><span class="rec-dot" aria-hidden="true"></span>KBA Installs</a>
     <nav class="nav" aria-label="Main">
       <a class="nav-hide-sm" href="#prices">Prices</a>
-      <a class="nav-hide-sm" href="#hours">Areas &amp; hours</a>
       <a href="dashcams.html">Dash cams</a>
       <a class="btn btn-primary btn-small" href="#book">Book</a>
     </nav>
@@ -44,7 +43,7 @@
       <h2>How it works</h2>
       <ol class="steps-list">
         <li><h3>Tell us about your install</h3><p class="muted">Your area, your dash cam, how many cars, and whether you want it hardwired.</p></li>
-        <li><h3>Pick a time and pay $30</h3><p class="muted">You only see open times for your area. We confirm every booking. If we can't make it, your $30 is refunded automatically.</p></li>
+        <li><h3>Pick a time and pay $30</h3><p class="muted">Pick a time that works for you. We confirm every booking. If we can't make it, your $30 is refunded automatically.</p></li>
         <li><h3>We come to you</h3><p class="muted">At your address or a meeting spot. You pay the rest when the install is done.</p></li>
       </ol>
     </div>
@@ -62,7 +61,7 @@
         <div class="card">
           <h3>Hardwire install</h3>
           <div class="price">+$30 <small>per car</small></div>
-          <p class="muted">Wired into the fuse box so you're not using the lighter socket. Bring your own hardwire kit.</p>
+          <p class="muted">Wired into the fuse box, so your dash cam doesn't plug into the cigarette lighter. Bring your own hardwire kit.</p>
         </div>
         <div class="card">
           <h3>Deposit to book</h3>
@@ -70,21 +69,7 @@
           <p class="muted">Paid online when you book and taken off your total. The rest is paid at the install.</p>
         </div>
       </div>
-      <p class="muted small" style="margin-top:14px">You can book 1 or 2 cars at a time. You need to have your dash cam before you book. Don't have one yet? <a href="dashcams.html">See the dash cams we recommend.</a></p>
-    </div>
-  </section>
-
-  <section class="section" id="hours" style="padding-top:0">
-    <div class="wrap">
-      <h2>Areas and hours</h2>
-      <p class="muted">All times are New York time. When you book, you'll only see the hours for your area.</p>
-      <table class="hours">
-        <thead><tr><th>Day</th><th>8 AM to 1 PM</th><th>2 PM to 6 PM</th></tr></thead>
-        <tbody>
-          <tr><td>Saturday</td><td><span class="area-tag">Bronx</span><span class="area-tag">Manhattan</span></td><td><span class="area-tag">New Jersey</span></td></tr>
-          <tr><td>Sunday</td><td><span class="area-tag">Queens</span><span class="area-tag">Long Island</span></td><td><span class="area-tag">Brooklyn</span></td></tr>
-        </tbody>
-      </table>
+      <p class="muted small" style="margin-top:14px">You can book up to 3 cars at a time. You need to have your dash cam before you book. Don't have one yet? <a href="dashcams.html">See the dash cams we recommend.</a></p>
     </div>
   </section>
 
@@ -101,7 +86,7 @@
           <!-- 1. Area -->
           <div class="step" data-step="area" data-n="1">
             <h3>Where are you located?</h3>
-            <p class="hint">We'll show you the hours we're in your area.</p>
+            <p class="hint">Where should we do the install?</p>
             <div class="choices choices-3" id="area-choices"></div>
           </div>
 
@@ -141,9 +126,10 @@
           <div class="step" data-step="cars" data-n="3">
             <h3>How many cars?</h3>
             <p class="hint">Each car takes about 1.5 hours.</p>
-            <div class="choices">
+            <div class="choices choices-3">
               <button type="button" class="choice" data-cars="1">1 car<span class="sub">About 1.5 hours</span></button>
               <button type="button" class="choice" data-cars="2">2 cars<span class="sub">About 3 hours</span></button>
+              <button type="button" class="choice" data-cars="3">3 cars<span class="sub">About 4.5 hours</span></button>
             </div>
             <div class="step-actions"><button type="button" class="link-btn" data-back>Back</button></div>
           </div>
@@ -151,7 +137,7 @@
           <!-- 4. Hardwire -->
           <div class="step" data-step="hardwire" data-n="4">
             <h3>Do you want a hardwire install?</h3>
-            <p class="hint">+$30 per car. Wired into the fuse box instead of the lighter socket.</p>
+            <p class="hint">+$30 per car. Wired into the fuse box instead of plugging into the cigarette lighter.</p>
             <div class="choices">
               <button type="button" class="choice" data-hardwire="no">No, standard install</button>
               <button type="button" class="choice" data-hardwire="yes">Yes, hardwire it<span class="sub">+$30 per car</span></button>
@@ -174,7 +160,7 @@
               <div class="summary-box"><dl id="summary-list"></dl></div>
               <div class="summary-box"><table class="bill" id="bill"></table></div>
             </div>
-            <p class="muted small">Pick a time below, then enter your name, phone and the address or meeting spot, and pay the $30 deposit. We'll email you once we confirm your booking. If we can't make it, your $30 is refunded automatically.</p>
+            <p class="muted small">Pick a time below. Then enter your name, <strong>phone number</strong> and the <strong>address where we'll do the install</strong> (we come to you), and pay the $30 deposit. We'll email you once we confirm your booking. If we can't make it, your $30 is refunded automatically.</p>
             <div class="step-actions" style="margin-top:0;margin-bottom:16px"><button type="button" class="link-btn" data-back>Change my answers</button></div>
             <div id="cal-embed"></div>
           </div>

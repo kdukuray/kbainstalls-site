@@ -12,15 +12,18 @@ window.KBA_CONFIG = {
 
   prices: { perCar: 100, hardwirePerCar: 30, deposit: 30 },
   minutesPerCar: 90,
+  maxCars: 3,
 
-  // Order here is the order customers see.
+  // Order here is the order customers see. The hours for each area are set in
+  // Cal.com only. maxCars lowers the car limit for an area whose hours are too
+  // short for 3 cars (4.5 hours).
   areas: [
-    { id: "bronx",       label: "Bronx",       when: "Saturdays, 8 AM to 1 PM", short: "Sat 8 AM–1 PM" },
-    { id: "manhattan",   label: "Manhattan",   when: "Saturdays, 8 AM to 1 PM", short: "Sat 8 AM–1 PM" },
-    { id: "new-jersey",  label: "New Jersey",  when: "Saturdays, 2 PM to 6 PM", short: "Sat 2 PM–6 PM" },
-    { id: "queens",      label: "Queens",      when: "Sundays, 8 AM to 1 PM",   short: "Sun 8 AM–1 PM" },
-    { id: "long-island", label: "Long Island", when: "Sundays, 8 AM to 1 PM",   short: "Sun 8 AM–1 PM" },
-    { id: "brooklyn",    label: "Brooklyn",    when: "Sundays, 2 PM to 6 PM",   short: "Sun 2 PM–6 PM" }
+    { id: "bronx",       label: "Bronx" },
+    { id: "manhattan",   label: "Manhattan" },
+    { id: "new-jersey",  label: "New Jersey", maxCars: 2 },
+    { id: "queens",      label: "Queens" },
+    { id: "long-island", label: "Long Island" },
+    { id: "brooklyn",    label: "Brooklyn", maxCars: 2 }
   ],
 
   // Dash cam dropdown. "Other" (with a text box) is always added at the end.

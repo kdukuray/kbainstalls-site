@@ -27,6 +27,7 @@
     var n = Number($('.step[data-step="' + name + '"]').dataset.n);
     $("#step-label").textContent = name === "book" ? "Last step" : "Step " + n + " of 5";
     $$(".progress span").forEach(function (bar, i) { bar.classList.toggle("on", i < n); });
+    if (name === "cars") limitCars();
     if (name === "book") renderBooking();
   }
   function back() {
@@ -48,7 +49,7 @@
     b.type = "button";
     b.className = "choice";
     b.dataset.area = a.id;
-    b.innerHTML = a.label + '<span class="sub">' + a.short + "</span>";
+    b.textContent = a.label;
     b.addEventListener("click", function () {
       state.area = a.id;
       press($$("[data-area]"), b);
@@ -99,6 +100,18 @@
   });
 
   // ---------- 3. Cars ----------
+  // Some areas can't fit 3 cars (4.5 hours) in one booking: see maxCars in config.js.
+  function limitCars() {
+    var a = areaById(state.area);
+    var max = (a && a.maxCars) || cfg.maxCars;
+    $$("[data-cars]").forEach(function (b) {
+      var off = Number(b.dataset.cars) > max;
+      b.disabled = off;
+      var sub = $(".sub", b);
+      if (!sub.dataset.text) sub.dataset.text = sub.textContent;
+      sub.textContent = off ? "Not available in " + a.label : sub.dataset.text;
+    });
+  }
   $$("[data-cars]").forEach(function (b) {
     b.addEventListener("click", function () {
       state.cars = Number(b.dataset.cars);
@@ -140,12 +153,12 @@
     var hw = state.hardwire ? state.cars * p.hardwirePerCar : 0;
     var total = install + hw;
 
-    $("#book-hint").textContent = "Showing open times for " + a.label + " (" + a.when + ", New York time).";
+    $("#book-hint").textContent = "Showing open times for " + a.label + " (New York time).";
 
     var rows = [
       ["Area", a.label],
       ["Dash cam", state.model],
-      ["Cars", state.cars + (state.cars === 1 ? " car (about 1.5 hours)" : " cars (about 3 hours)")],
+      ["Cars", state.cars + (state.cars === 1 ? " car" : " cars") + " (about " + (state.cars * cfg.minutesPerCar / 60) + " hours)"],
       ["Install", state.hardwire ? "Hardwire (you have the kit)" : "Standard"]
     ];
     $("#summary-list").innerHTML = rows.map(function (r) {
