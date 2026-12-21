@@ -147,6 +147,7 @@ p { margin: 0 0 1em; }
 .choice:hover { border-color: var(--ink-2); }
 .choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .choice .sub { font-weight: 500; font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.choice[hidden] { display: none; }
 .choice:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); background: var(--card); }
 
 .field { margin: 0 0 16px; }

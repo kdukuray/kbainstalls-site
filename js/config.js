@@ -11,19 +11,21 @@ window.KBA_CONFIG = {
   calReady: true,
 
   prices: { perCar: 100, hardwirePerCar: 30, deposit: 30 },
-  minutesPerCar: 90,
-  maxCars: 3,
+  minutesPerCar: 120,
+  // 3 cars (6 hours) doesn't fit any area's hours, so the limit is 2. To allow
+  // 3, make the hours in Cal.com longer first, then set this to 3.
+  maxCars: 2,
 
   // Order here is the order customers see. The hours for each area are set in
-  // Cal.com only. maxCars lowers the car limit for an area whose hours are too
-  // short for 3 cars (4.5 hours).
+  // Cal.com only. An area can have its own lower maxCars if its hours are
+  // shorter.
   areas: [
     { id: "bronx",       label: "Bronx" },
     { id: "manhattan",   label: "Manhattan" },
-    { id: "new-jersey",  label: "New Jersey", maxCars: 2 },
+    { id: "new-jersey",  label: "New Jersey" },
     { id: "queens",      label: "Queens" },
     { id: "long-island", label: "Long Island" },
-    { id: "brooklyn",    label: "Brooklyn", maxCars: 2 }
+    { id: "brooklyn",    label: "Brooklyn" }
   ],
 
   // Dash cam dropdown. "Other" (with a text box) is always added at the end.

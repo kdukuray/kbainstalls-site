@@ -102,11 +102,14 @@
   });
 
   // ---------- 3. Cars ----------
-  // Some areas can't fit 3 cars (4.5 hours) in one booking: see maxCars in config.js.
+  // The car limit is maxCars in config.js. Buttons over it are hidden; an area
+  // with its own lower maxCars shows them as "Not available".
   function limitCars() {
     var a = areaById(state.area);
     var max = (a && a.maxCars) || cfg.maxCars;
+    $("[data-cars]").parentNode.classList.toggle("choices-3", cfg.maxCars >= 3);
     $$("[data-cars]").forEach(function (b) {
+      b.hidden = Number(b.dataset.cars) > cfg.maxCars;
       var off = Number(b.dataset.cars) > max;
       b.disabled = off;
       var sub = $(".sub", b);
