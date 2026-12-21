@@ -42,7 +42,7 @@
     <div class="wrap">
       <h2>How it works</h2>
       <ol class="steps-list">
-        <li><h3>Tell us about your install</h3><p class="muted">Your area, your dash cam, how many cars, and whether you want it hardwired.</p></li>
+        <li><h3>Tell us about your install</h3><p class="muted">Your area, your dash cam, your car, and whether you want it hardwired.</p></li>
         <li><h3>Pick a time and pay $30</h3><p class="muted">Pick a time that works for you. We confirm every booking. If we can't make it, your $30 is refunded automatically.</p></li>
         <li><h3>We come to you</h3><p class="muted">At your address or a meeting spot. You pay the rest when the install is done.</p></li>
       </ol>
@@ -61,7 +61,7 @@
         <div class="card">
           <h3>Hardwire install</h3>
           <div class="price">+$30 <small>per car</small></div>
-          <p class="muted">Wired into the fuse box, so your dash cam doesn't plug into the cigarette lighter. Bring your own hardwire kit.</p>
+          <p class="muted">Wired into the fuse box, so your dash cam doesn't plug into the cigarette lighter. Bring your own hardwire kit. Not available for every car.</p>
         </div>
         <div class="card">
           <h3>Deposit to book</h3>
@@ -78,8 +78,8 @@
       <h2>Book your install</h2>
       <div class="booking" id="booking">
         <div class="booking-head">
-          <strong id="step-label">Step 1 of 5</strong>
-          <div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+          <strong id="step-label">Step 1 of 6</strong>
+          <div class="progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
         </div>
         <div class="booking-body">
 
@@ -134,13 +134,25 @@
             <div class="step-actions"><button type="button" class="link-btn" data-back>Back</button></div>
           </div>
 
-          <!-- 4. Hardwire -->
-          <div class="step" data-step="hardwire" data-n="4">
+          <!-- 4. Which car(s) -->
+          <div class="step" data-step="vehicles" data-n="4">
+            <h3 id="vehicles-title">What car is it?</h3>
+            <p class="hint">Year, make and model, so we come prepared for your car.</p>
+            <div id="vehicle-rows"></div>
+            <div class="step-actions">
+              <button type="button" class="link-btn" data-back>Back</button>
+              <button type="button" class="btn btn-primary" id="vehicles-next" disabled>Continue</button>
+            </div>
+          </div>
+
+          <!-- 5. Hardwire (skipped when we don't hardwire any of their cars) -->
+          <div class="step" data-step="hardwire" data-n="5">
             <h3>Do you want a hardwire install?</h3>
             <p class="hint">+$30 per car. Wired into the fuse box instead of plugging into the cigarette lighter.</p>
+            <div class="note" id="hw-limited" hidden></div>
             <div class="choices">
               <button type="button" class="choice" data-hardwire="no">No, standard install</button>
-              <button type="button" class="choice" data-hardwire="yes">Yes, hardwire it<span class="sub">+$30 per car</span></button>
+              <button type="button" class="choice" data-hardwire="yes">Yes, hardwire it<span class="sub" id="hw-yes-sub">+$30 per car</span></button>
             </div>
             <div id="kit-wrap" hidden style="margin-top:18px">
               <label class="check"><input type="checkbox" id="hardwire-kit"> <span>I have a hardwire kit. <span class="req">*</span></span></label>
@@ -153,8 +165,8 @@
             </div>
           </div>
 
-          <!-- 5. Pick a time -->
-          <div class="step" data-step="book" data-n="5">
+          <!-- 6. Pick a time -->
+          <div class="step" data-step="book" data-n="6">
             <h3>Pick a time</h3>
             <p class="hint" id="book-hint"></p>
             <div class="summary">
@@ -180,6 +192,7 @@
 </footer>
 
 <script src="js/config.js"></script>
+<script src="js/cars.js"></script>
 <script src="js/booking.js"></script>
 </body>
 </html>

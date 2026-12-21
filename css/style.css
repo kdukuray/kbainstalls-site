@@ -134,6 +134,19 @@ p { margin: 0 0 1em; }
   border: 2px solid var(--line); border-radius: 10px;
 }
 .field select:focus, .field input:focus { outline: none; border-color: var(--ink-2); }
+
+/* Car rows (one per car) */
+.vehicle { border: 2px solid var(--line); border-radius: 12px; padding: 14px 14px 2px; margin-bottom: 12px; }
+.vehicle h4 { margin: 0 0 10px; font-size: 1rem; }
+.vehicle-fields { display: grid; gap: 0 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+.vehicle-fields .field { margin-bottom: 12px; }
+.vehicle-fields .field.wide { grid-column: 1 / -1; }
+.vehicle-fields .field label { font-size: .9rem; }
+@media (min-width: 720px) {
+  .vehicle-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.6fr); }
+  .vehicle-fields .field.model-field { grid-column: auto; }
+}
+.vehicle .note { margin-bottom: 12px; }
 .check { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border: 2px solid var(--line); border-radius: 12px; cursor: pointer; font-weight: 600; margin-bottom: 12px; }
 .check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
 .check:has(input:checked) { border-color: var(--ok); background: #eef8f2; }

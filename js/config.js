@@ -44,11 +44,34 @@ window.KBA_CONFIG = {
     "Wolfbox (any model)"
   ],
 
+  // Car question. The full list of makes and models is in js/cars.js. These
+  // makes are also shown at the top of the make dropdown.
+  popularMakes: [
+    "Toyota", "Honda", "Ford", "Chevrolet", "Nissan", "Hyundai", "Kia", "Jeep",
+    "Tesla", "BMW", "Mercedes-Benz", "Lexus", "Audi", "Acura", "Subaru",
+    "Volkswagen", "Mazda", "Dodge", "Ram", "GMC"
+  ],
+  oldestYear: 1990, // older cars pick "Before 1990"
+
+  // Cars we don't hardwire. They can still book a standard install.
+  // makes: every model of that make. models: only those models of that make.
+  // Names must match js/cars.js (capitals, spaces and dashes don't matter).
+  noHardwire: {
+    makes: [
+      "Rolls-Royce", "Lamborghini", "Ferrari", "Bentley", "McLaren", "Bugatti",
+      "Aston Martin", "Maybach", "Pagani", "Koenigsegg"
+    ],
+    models: {
+      "Ford": ["Fusion"]
+    }
+  },
+
   // Identifiers of the booking questions on each Cal.com link. The answers from
   // the questions on this site are pre-filled into them.
   calFields: {
     dashcam: "dashcam",
     cars: "cars",
+    vehicles: "vehicles",
     hardwire: "hardwire",
     camInHand: "cam-in-hand",
     hardwireKit: "hardwire-kit"

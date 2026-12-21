@@ -7,7 +7,7 @@
   if (!cfg || !root) return;
 
   var OTHER = "Other";
-  var state = { area: null, model: "", cars: null, hardwire: null, kit: false };
+  var state = { area: null, model: "", cars: null, vehicles: [], list: [], hwCars: 0, hardwire: null, kit: false };
   var history = [];
   var current = null;
 
@@ -25,9 +25,11 @@
     current = name;
     $$(".step").forEach(function (s) { s.classList.toggle("active", s.dataset.step === name); });
     var n = Number($('.step[data-step="' + name + '"]').dataset.n);
-    $("#step-label").textContent = name === "book" ? "Last step" : "Step " + n + " of 5";
+    $("#step-label").textContent = name === "book" ? "Last step" : "Step " + n + " of 6";
     $$(".progress span").forEach(function (bar, i) { bar.classList.toggle("on", i < n); });
     if (name === "cars") limitCars();
+    if (name === "vehicles") renderVehicles();
+    if (name === "hardwire") prepareHardwire();
     if (name === "book") renderBooking();
   }
   function back() {
@@ -116,11 +118,186 @@
     b.addEventListener("click", function () {
       state.cars = Number(b.dataset.cars);
       press($$("[data-cars]"), b);
-      show("hardwire", true);
+      show("vehicles", true);
     });
   });
 
-  // ---------- 4. Hardwire ----------
+  // ---------- 4. Which car(s) ----------
+  // One row per car: year, make and model. Makes and models are in js/cars.js.
+  var CARS = window.KBA_CARS || {};
+  var MAKES = Object.keys(CARS);
+  var OLDER = "Pre-" + cfg.oldestYear;
+  var vehicleRows = $("#vehicle-rows");
+  var vehiclesNext = $("#vehicles-next");
+
+  function norm(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+
+  // True for a car we don't hardwire: its whole make, or that make and model (see config.js).
+  function noHardwire(make, model) {
+    var rules = cfg.noHardwire || {};
+    var mk = norm(make);
+    var md = norm(model);
+    if (md.indexOf(mk) === 0) md = md.slice(mk.length); // "Ford Fusion" typed as the model
+    if (!mk) return false;
+    if ((rules.makes || []).some(function (m) { return norm(m) === mk; })) return true;
+    var byMake = rules.models || {};
+    return Object.keys(byMake).some(function (m) {
+      return norm(m) === mk && byMake[m].some(function (x) { return md.indexOf(norm(x)) === 0; });
+    });
+  }
+
+  function addOptions(sel, items) {
+    items.forEach(function (it) {
+      var o = document.createElement("option");
+      o.value = it[0];
+      o.textContent = it[1];
+      sel.appendChild(o);
+    });
+  }
+  function pairs(list) { return list.map(function (x) { return [x, x]; }); }
+
+  function fieldHtml(id, label, control, cls) {
+    return '<div class="field ' + (cls || "") + '" id="' + id + '-wrap"><label for="' + id + '">' + label + "</label>" + control + "</div>";
+  }
+
+  // The car as typed or picked: { year, make, model, name, done, blocked }.
+  function vehicleOf(v) {
+    var make = v.makeSel === OTHER ? v.makeOther.trim() : v.makeSel;
+    var model = (v.makeSel === OTHER || v.modelSel === OTHER) ? v.modelOther.trim() : v.modelSel;
+    return {
+      year: v.year, make: make, model: model,
+      name: [v.year, make, model].join(" "),
+      done: Boolean(v.year && make && model),
+      blocked: noHardwire(make, model)
+    };
+  }
+
+  function vehicleRow(i, count) {
+    var v = state.vehicles[i] || (state.vehicles[i] = { year: "", makeSel: "", makeOther: "", modelSel: "", modelOther: "" });
+    var id = "car" + (i + 1);
+    var box = document.createElement("div");
+    box.className = "vehicle";
+    box.innerHTML = (count > 1 ? "<h4>Car " + (i + 1) + "</h4>" : "") +
+      '<div class="vehicle-fields">' +
+        fieldHtml(id + "-year", "Year", '<select id="' + id + '-year"></select>') +
+        fieldHtml(id + "-make", "Make", '<select id="' + id + '-make"></select>') +
+        fieldHtml(id + "-model", "Model", '<select id="' + id + '-model"></select>', "wide model-field") +
+        fieldHtml(id + "-make-other", "Which make?", '<input type="text" id="' + id + '-make-other" maxlength="40" placeholder="e.g. Hyundai">', "wide") +
+        fieldHtml(id + "-model-other", "Which model?", '<input type="text" id="' + id + '-model-other" maxlength="40" placeholder="e.g. Elantra">', "wide") +
+      "</div>" +
+      '<div class="note" hidden>We don\'t hardwire this car. It gets a standard install.</div>';
+
+    var year = $("#" + id + "-year", box);
+    var make = $("#" + id + "-make", box);
+    var model = $("#" + id + "-model", box);
+    var makeOther = $("#" + id + "-make-other", box);
+    var modelOther = $("#" + id + "-model-other", box);
+    var note = $(".note", box);
+
+    var years = [["", "Year"]];
+    for (var y = new Date().getFullYear() + 1; y >= cfg.oldestYear; y--) years.push([String(y), String(y)]);
+    years.push([OLDER, "Before " + cfg.oldestYear]);
+    addOptions(year, years);
+
+    addOptions(make, [["", "Make"]]);
+    var popular = (cfg.popularMakes || []).filter(function (m) { return CARS[m]; });
+    if (popular.length) {
+      var g1 = document.createElement("optgroup");
+      g1.label = "Popular";
+      addOptions(g1, pairs(popular));
+      make.appendChild(g1);
+    }
+    var g2 = document.createElement("optgroup");
+    g2.label = "All makes";
+    addOptions(g2, pairs(MAKES));
+    make.appendChild(g2);
+    addOptions(make, [[OTHER, "Other (type it)"]]);
+
+    function fillModels() {
+      model.innerHTML = "";
+      var list = CARS[v.makeSel];
+      model.disabled = !list;
+      addOptions(model, [["", list ? "Model" : "Pick the make first"]]);
+      if (list) addOptions(model, pairs(list).concat([[OTHER, "Other (type it)"]]));
+      if (v.modelSel && (v.modelSel === OTHER || (list && list.indexOf(v.modelSel) !== -1))) model.value = v.modelSel;
+      else v.modelSel = "";
+    }
+
+    function update() {
+      $("#" + id + "-model-wrap", box).hidden = v.makeSel === OTHER;
+      $("#" + id + "-make-other-wrap", box).hidden = v.makeSel !== OTHER;
+      $("#" + id + "-model-other-wrap", box).hidden = !(v.makeSel === OTHER || v.modelSel === OTHER);
+      var car = vehicleOf(v);
+      note.hidden = !(car.make && car.model && car.blocked);
+      checkVehicles();
+    }
+
+    year.value = v.year;
+    make.value = v.makeSel;
+    makeOther.value = v.makeOther;
+    modelOther.value = v.modelOther;
+    fillModels();
+
+    year.addEventListener("change", function () { v.year = year.value; update(); });
+    make.addEventListener("change", function () { v.makeSel = make.value; fillModels(); update(); });
+    model.addEventListener("change", function () { v.modelSel = model.value; update(); });
+    makeOther.addEventListener("input", function () { v.makeOther = makeOther.value; update(); });
+    modelOther.addEventListener("input", function () { v.modelOther = modelOther.value; update(); });
+
+    box._update = update;
+    return box;
+  }
+
+  function currentVehicles() {
+    return state.vehicles.slice(0, state.cars).map(vehicleOf);
+  }
+  function checkVehicles() {
+    var list = currentVehicles();
+    vehiclesNext.disabled = list.length !== state.cars || !list.every(function (c) { return c.done; });
+  }
+  function renderVehicles() {
+    $("#vehicles-title").textContent = state.cars === 1 ? "What car is it?" : "What cars are they?";
+    vehicleRows.innerHTML = "";
+    for (var i = 0; i < state.cars; i++) {
+      var row = vehicleRow(i, state.cars);
+      vehicleRows.appendChild(row);
+      row._update();
+    }
+  }
+  vehiclesNext.addEventListener("click", function () {
+    if (vehiclesNext.disabled) return;
+    state.list = currentVehicles();
+    state.hwCars = state.list.filter(function (c) { return !c.blocked; }).length;
+    if (state.hwCars === 0) {
+      // We don't hardwire any of their cars: skip the hardwire question.
+      state.hardwire = false;
+      state.kit = false;
+      show("book", true);
+    } else {
+      show("hardwire", true);
+    }
+  });
+
+  // "the 2016 Ford Fusion", "the 2016 Ford Fusion or the 2020 Ferrari 488"
+  function carNames(list, joiner) {
+    return list.map(function (c) { return "the " + c.name; }).join(joiner);
+  }
+
+  // ---------- 5. Hardwire ----------
+  function prepareHardwire() {
+    var blocked = state.list.filter(function (c) { return c.blocked; });
+    var limited = $("#hw-limited");
+    limited.hidden = !blocked.length;
+    if (blocked.length) {
+      limited.textContent = "We don't hardwire " + carNames(blocked, " or ") + ", so " +
+        (blocked.length === 1 ? "it gets" : "they get") + " a standard install. Hardwire is only for your other " +
+        (state.hwCars === 1 ? "car." : "cars.");
+    }
+    $("#hw-yes-sub").textContent = blocked.length
+      ? "+$30 × " + state.hwCars + (state.hwCars === 1 ? " car" : " cars")
+      : "+$30 per car";
+  }
+
   var kitWrap = $("#kit-wrap");
   var kit = $("#hardwire-kit");
   var hwNext = $("#hardwire-next");
@@ -145,12 +322,23 @@
     show("book", true);
   });
 
-  // ---------- 5. Summary and calendar ----------
+  // ---------- 6. Summary and calendar ----------
   function renderBooking() {
     var a = areaById(state.area);
     var p = cfg.prices;
     var install = state.cars * p.perCar;
-    var hw = state.hardwire ? state.cars * p.hardwirePerCar : 0;
+    var hw = state.hardwire ? state.hwCars * p.hardwirePerCar : 0;
+    var blockedCount = state.cars - state.hwCars;
+    var installText;
+    if (state.hardwire) {
+      installText = blockedCount
+        ? "Hardwire for " + state.hwCars + (state.hwCars === 1 ? " car" : " cars") + " (you have the kit), standard for " + blockedCount
+        : "Hardwire (you have the kit)";
+    } else {
+      installText = blockedCount === state.cars
+        ? "Standard (we don't hardwire " + (state.cars === 1 ? "this car)" : "these cars)")
+        : "Standard";
+    }
     var total = install + hw;
 
     $("#book-hint").textContent = "Showing open times for " + a.label + " (New York time).";
@@ -159,16 +347,17 @@
       ["Area", a.label],
       ["Dash cam", state.model],
       ["Cars", state.cars + (state.cars === 1 ? " car" : " cars") + " (about " + (state.cars * cfg.minutesPerCar / 60) + " hours)"],
-      ["Install", state.hardwire ? "Hardwire (you have the kit)" : "Standard"]
+      [state.cars === 1 ? "Car" : "Your cars", state.list.map(function (c) { return c.name; }).join("\n")],
+      ["Install", installText]
     ];
     $("#summary-list").innerHTML = rows.map(function (r) {
-      return "<dt>" + r[0] + "</dt><dd>" + escapeHtml(r[1]) + "</dd>";
+      return "<dt>" + r[0] + "</dt><dd>" + escapeHtml(r[1]).replace(/\n/g, "<br>") + "</dd>";
     }).join("");
 
     var bill = [
       ["Install, " + state.cars + " × " + money(p.perCar), money(install), ""]
     ];
-    if (state.hardwire) bill.push(["Hardwire, " + state.cars + " × " + money(p.hardwirePerCar), money(hw), ""]);
+    if (state.hardwire) bill.push(["Hardwire, " + state.hwCars + " × " + money(p.hardwirePerCar), money(hw), ""]);
     bill.push(["Total", money(total), "total"]);
     bill.push(["Deposit today", money(p.deposit), "deposit"]);
     bill.push(["Due at the install", money(total - p.deposit), ""]);
@@ -188,6 +377,10 @@
     };
     c[f.dashcam] = state.model;
     c[f.cars] = String(state.cars);
+    c[f.vehicles] = state.list.map(function (car, i) {
+      var line = (state.cars > 1 ? "Car " + (i + 1) + ": " : "") + car.name;
+      return car.blocked ? line + " (no hardwire on this car)" : line;
+    }).join("\n");
     c[f.hardwire] = state.hardwire ? "Yes" : "No";
     c[f.camInHand] = "true";
     if (state.kit) c[f.hardwireKit] = "true";
