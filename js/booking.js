@@ -300,7 +300,7 @@
       $("#" + id + "-model-other-wrap", box).hidden = !(v.makeSel === OTHER || v.modelSel === OTHER);
       var car = vehicleOf(v);
       note.hidden = !(car.make && car.model && car.blocked);
-      checkVehicles();
+      $$(".field.missing", box).forEach(function (f) { if (!isEmpty(f)) markMissing(f, false); });
     }
 
     year.value = v.year;
@@ -322,9 +322,27 @@
   function currentVehicles() {
     return state.vehicles.slice(0, state.cars).map(vehicleOf);
   }
-  function checkVehicles() {
-    var list = currentVehicles();
-    vehiclesNext.disabled = list.length !== state.cars || !list.every(function (c) { return c.done; });
+  function markMissing(box, missing) {
+    var p = $(".field-error", box);
+    box.classList.toggle("missing", missing);
+    if (missing && !p) {
+      p = document.createElement("p");
+      p.className = "field-error";
+      p.textContent = "Please fill this in.";
+      box.appendChild(p);
+    } else if (!missing && p) {
+      box.removeChild(p);
+    }
+  }
+  function isEmpty(field) { return !field.hidden && !$("select, input", field).value.trim(); }
+  // Marks the empty boxes and scrolls to the first one. True if nothing is missing.
+  function vehiclesDone() {
+    var empty = $$(".field", vehicleRows).filter(function (f) {
+      markMissing(f, isEmpty(f));
+      return isEmpty(f);
+    });
+    if (empty.length) empty[0].scrollIntoView({ block: "center", behavior: "smooth" });
+    return !empty.length;
   }
   function renderVehicles() {
     $("#vehicles-title").textContent = state.cars === 1 ? "What car is it?" : "What cars are they?";
@@ -336,7 +354,7 @@
     }
   }
   vehiclesNext.addEventListener("click", function () {
-    if (vehiclesNext.disabled) return;
+    if (!vehiclesDone()) return;
     state.list = currentVehicles();
     state.hwCars = state.list.filter(function (c) { return !c.blocked; }).length;
     if (state.hwCars === 0) {
@@ -382,13 +400,28 @@
         state.kit = false;
         show("book", true);
       } else {
-        hwNext.disabled = !kit.checked;
+        kitError(false);
       }
     });
   });
-  kit.addEventListener("change", function () { hwNext.disabled = !kit.checked; });
+  // The message goes under the kit checkbox.
+  function kitError(missing) {
+    var check = $(".check", kitWrap);
+    var p = $(".field-error", kitWrap);
+    check.classList.toggle("missing", missing);
+    if (!p) {
+      p = document.createElement("p");
+      p.className = "field-error";
+      p.style.margin = "0 0 12px";
+      p.textContent = "Check this box if you have a kit, or pick the standard install.";
+      check.insertAdjacentElement("afterend", p);
+    }
+    p.hidden = !missing;
+    if (missing) kitWrap.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  kit.addEventListener("change", function () { kitError(false); });
   hwNext.addEventListener("click", function () {
-    if (hwNext.disabled) return;
+    if (!kit.checked) { kitError(true); return; }
     state.kit = true;
     show("book", true);
   });
@@ -459,10 +492,98 @@
     return c;
   }
 
+  // ---------- Inside the calendar ----------
+  // The form and the deposit page belong to Cal.com, so this page can't see into
+  // them. It goes by what the calendar reports: its height, and when it moves on.
+  var calNote = document.getElementById("cal-note");
+  var payWindow = document.getElementById("pay-window");
+  // pinned: stays on screen while they scroll, with a button up to the red boxes.
+  function setCalNote(text, pinned) {
+    if (!calNote) return; // an older saved copy of the page
+    calNote.textContent = text;
+    calNote.hidden = !text;
+    calNote.classList.toggle("pinned", Boolean(pinned));
+    if (!pinned) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "link-btn";
+    b.textContent = "Show me";
+    b.addEventListener("click", scrollToForm);
+    calNote.appendChild(b);
+  }
+  // The top of the form or deposit page, just under the site header and the note.
+  function scrollToForm() {
+    var note = calNote && !calNote.hidden ? calNote.offsetHeight + 14 : 0;
+    var top = document.getElementById("cal-embed").getBoundingClientRect().top;
+    window.scrollTo({ top: top + window.pageYOffset - note - 76, behavior: "smooth" });
+  }
+  function watchCalendar(cal) {
+    var ERROR_LINE = 24; // px each "This field is required." adds to the form
+    var height = 0;
+    var movedAt = 0;     // last time the calendar changed day, screen or times
+    var missing = 0;     // red "required" lines showing now
+    var paying = false;
+    function moved() { movedAt = Date.now(); }
+    function on(action, fn) {
+      cal("on", { action: action, callback: function (e) { fn((e && e.detail && e.detail.data) || {}); } });
+    }
+    on("__routeChanged", function () {
+      moved();
+      missing = 0;
+      if (!paying) setCalNote("");
+    });
+    on("slotsFetched", moved);
+    on("navigatedToBooker", function () {
+      moved();
+      height = missing = 0;
+      paying = false;
+      setCalNote("");
+    });
+    on("__dimensionChanged", function (d) {
+      var grew = d.iframeHeight - height;
+      var first = !height;
+      height = d.iframeHeight;
+      if (first || paying || Date.now() - movedAt < 1000) return;
+      var lines = Math.round(grew / ERROR_LINE);
+      if (!lines || Math.abs(lines) > 6 || Math.abs(grew - lines * ERROR_LINE) > 2) return;
+      var before = missing;
+      missing = Math.max(0, missing + lines);
+      if (missing && !before) {
+        // Everything they fill in is at the top of the form, so go there.
+        setCalNote("Something's missing. Fill in the boxes marked in red. ", true);
+        scrollToForm();
+      } else if (!missing && before) {
+        setCalNote("Thanks, that's everything. Now press Pay to book.");
+      }
+    });
+    on("bookingSuccessfulV2", function (d) {
+      if (d.paymentRequired === false) return;
+      paying = true;
+      openPayWindow();
+    });
+  }
+  function hasApplePay() {
+    try { return Boolean(window.ApplePaySession && window.ApplePaySession.canMakePayments()); } catch (e) { return false; }
+  }
+  function openPayWindow() {
+    var apple = hasApplePay();
+    setCalNote(apple
+      ? "Tap Apple Pay in the list below, or pick another way to pay."
+      : "Pick how you want to pay in the list below.");
+    if (!payWindow || !payWindow.showModal || payWindow.open) return;
+    document.getElementById("pay-apple").hidden = !apple;
+    payWindow.showModal();
+  }
+  if (payWindow) {
+    document.getElementById("pay-go").addEventListener("click", function () { payWindow.close(); });
+    payWindow.addEventListener("close", scrollToForm);
+  }
+
   var calLoaded = false;
   function mountCalendar(a) {
     var box = document.getElementById("cal-embed");
     box.innerHTML = "";
+    setCalNote("");
     var calLink = cfg.calUsername + "/" + a.id + (promo ? cfg.promo.calSuffix : "");
 
     if (!cfg.calReady) {
@@ -479,6 +600,7 @@
       (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document; C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { var api = function () { p(api, arguments); }; var namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, cfg.calOrigin + "/embed/embed.js", "init");
       window.Cal("init", "kba", { origin: cfg.calOrigin });
       window.Cal.ns.kba("ui", { hideEventTypeDetails: true, layout: "month_view", theme: "light", cssVarsPerTheme: { light: { "cal-brand": "#0a0a0a" } } });
+      watchCalendar(window.Cal.ns.kba);
       calLoaded = true;
     }
 
