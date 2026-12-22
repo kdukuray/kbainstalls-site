@@ -48,8 +48,10 @@
     var p = { code: code, perCar: promoCodes[code], deposit: cfg.promo.deposit };
     banner.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car, hardwire included, with a " +
       money(p.deposit) + " deposit. You pay the rest at the install.";
-    note.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car, hardwire included.";
-    note.hidden = false;
+    if (note) { // missing if the browser saved an older copy of the page
+      note.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car, hardwire included.";
+      note.hidden = false;
+    }
     return p;
   })();
 
@@ -60,7 +62,7 @@
     var form = document.getElementById("promo-form");
     var input = document.getElementById("promo-code");
     var error = document.getElementById("promo-error");
-    if (promo || !Object.keys(promoCodes).length) return;
+    if (!open || promo || !Object.keys(promoCodes).length) return;
     open.hidden = false;
     open.addEventListener("click", function () {
       form.hidden = !form.hidden;
