@@ -454,7 +454,6 @@
       return car.blocked ? line + " (no hardwire on this car)" : line;
     }).join("\n");
     c[f.hardwire] = state.hardwire ? "Yes" : "No";
-    c[f.camInHand] = "true";
     if (state.kit) c[f.hardwireKit] = "true";
     if (promo) c[f.promo] = promo.code + " (" + money(promo.perCar) + " per car)";
     return c;

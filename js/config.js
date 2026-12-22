@@ -67,12 +67,12 @@ window.KBA_CONFIG = {
   },
 
   // Identifiers of the booking questions on each Cal.com link. The answers from
-  // the questions on this site are pre-filled into them.
+  // the questions on this site are pre-filled into them. The dash cam checkbox
+  // (cam-in-hand) is left out on purpose: people check it themselves before paying.
   calFields: {
     cars: "cars",
     vehicles: "vehicles",
     hardwire: "hardwire",
-    camInHand: "cam-in-hand",
     hardwireKit: "hardwire-kit",
     promo: "promo" // only on the promo links
   }
