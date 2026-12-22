@@ -52,6 +52,12 @@
     b.className = "choice";
     b.dataset.area = a.id;
     b.textContent = a.label;
+    if (a.travelFee) {
+      var fee = document.createElement("span");
+      fee.className = "sub";
+      fee.textContent = "+" + money(a.travelFee) + " travel fee";
+      b.appendChild(fee);
+    }
     b.addEventListener("click", function () {
       state.area = a.id;
       press($$("[data-area]"), b);
@@ -342,7 +348,8 @@
         ? "Standard (we don't hardwire " + (state.cars === 1 ? "this car)" : "these cars)")
         : "Standard";
     }
-    var total = install + hw;
+    var travel = a.travelFee || 0;
+    var total = install + hw + travel;
 
     $("#book-hint").textContent = "Showing open times for " + a.label + " (New York time).";
 
@@ -361,6 +368,7 @@
       ["Install, " + state.cars + " × " + money(p.perCar), money(install), ""]
     ];
     if (state.hardwire) bill.push(["Hardwire, " + state.hwCars + " × " + money(p.hardwirePerCar), money(hw), ""]);
+    if (travel) bill.push(["Travel fee, " + a.label, money(travel), ""]);
     bill.push(["Total", money(total), "total"]);
     bill.push(["Deposit today", money(p.deposit), "deposit"]);
     bill.push(["Due at the install", money(total - p.deposit), ""]);

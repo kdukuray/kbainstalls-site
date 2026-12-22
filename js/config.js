@@ -12,19 +12,20 @@ window.KBA_CONFIG = {
 
   prices: { perCar: 100, hardwirePerCar: 30, deposit: 30 },
   minutesPerCar: 120,
-  // 3 cars (6 hours) doesn't fit any area's hours, so the limit is 2. To allow
-  // 3, make the hours in Cal.com longer first, then set this to 3.
-  maxCars: 2,
+  // 3 cars (6 hours) just fits the morning areas' hours in Cal.com (8 AM - 2 PM).
+  // If those hours get shorter, lower this to 2.
+  maxCars: 3,
 
   // Order here is the order customers see. The hours for each area are set in
   // Cal.com only. An area can have its own lower maxCars if its hours are
-  // shorter.
+  // shorter. travelFee is added once per booking and paid at the install (it is
+  // also written in index.html under Prices and in that area's Cal.com link).
   areas: [
     { id: "bronx",       label: "Bronx" },
     { id: "manhattan",   label: "Manhattan" },
-    { id: "new-jersey",  label: "New Jersey" },
+    { id: "new-jersey",  label: "New Jersey", travelFee: 20 },
     { id: "queens",      label: "Queens" },
-    { id: "long-island", label: "Long Island" },
+    { id: "long-island", label: "Long Island", travelFee: 20 },
     { id: "brooklyn",    label: "Brooklyn" }
   ],
 
