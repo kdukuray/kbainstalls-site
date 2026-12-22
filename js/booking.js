@@ -496,13 +496,13 @@
   // The form and the deposit page belong to Cal.com, so this page can't see into
   // them. It goes by what the calendar reports: its height, and when it moves on.
   var calNote = document.getElementById("cal-note");
-  // pinned: stays on screen while they scroll, with a button up to the red boxes.
-  function setCalNote(text, pinned) {
+  // pinned: stays on screen while they scroll. showMe: adds a button up to the red boxes.
+  function setCalNote(text, pinned, showMe) {
     if (!calNote) return; // an older saved copy of the page
     calNote.textContent = text;
     calNote.hidden = !text;
     calNote.classList.toggle("pinned", Boolean(pinned));
-    if (!pinned) return;
+    if (!showMe) return;
     var b = document.createElement("button");
     b.type = "button";
     b.className = "link-btn";
@@ -521,7 +521,7 @@
     var height = 0;
     var movedAt = 0;     // last time the calendar changed day, screen or times
     var missing = 0;     // red "required" lines showing now
-    var paying = false;  // on the deposit page, which is left alone: no notes, no scrolling
+    var paying = 0;      // when the deposit page opened (0 = not on it). Never scroll there.
     function moved() { movedAt = Date.now(); }
     function on(action, fn) {
       cal("on", { action: action, callback: function (e) { fn((e && e.detail && e.detail.data) || {}); } });
@@ -529,13 +529,14 @@
     on("__routeChanged", function () {
       moved();
       missing = 0;
-      setCalNote("");
+      // Opening the deposit page counts as a change too, so keep its note for that one.
+      if (!paying || Date.now() - paying > 8000) setCalNote("");
     });
     on("slotsFetched", moved);
     on("navigatedToBooker", function () {
       moved();
       height = missing = 0;
-      paying = false;
+      paying = 0;
       setCalNote("");
     });
     on("__dimensionChanged", function (d) {
@@ -549,7 +550,7 @@
       missing = Math.max(0, missing + lines);
       if (missing && !before) {
         // Everything they fill in is at the top of the form, so go there.
-        setCalNote("Something's missing. Fill in the boxes marked in red. ", true);
+        setCalNote("Something's missing. Fill in the boxes marked in red. ", true, true);
         scrollToForm();
       } else if (!missing && before) {
         setCalNote("Thanks, that's everything. Now press Pay to book.");
@@ -557,8 +558,9 @@
     });
     on("bookingSuccessfulV2", function (d) {
       if (d.paymentRequired === false) return;
-      paying = true;
-      setCalNote("");
+      paying = Date.now();
+      setCalNote("Scroll down to pay your $" + (promo ? cfg.promo.deposit : cfg.prices.deposit) +
+        " deposit. Your time is only saved once it's paid.", true);
     });
   }
   var calLoaded = false;
