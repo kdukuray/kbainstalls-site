@@ -510,57 +510,27 @@
     b.addEventListener("click", scrollToForm);
     calNote.appendChild(b);
   }
-  // The top of what the calendar shows, just under the site header and the note.
+  // The top of the form, just under the site header and the note.
   function scrollToForm() {
     var note = calNote && !calNote.hidden ? calNote.offsetHeight + 14 : 0;
     var top = document.getElementById("cal-embed").getBoundingClientRect().top;
     window.scrollTo({ top: top + window.pageYOffset - note - 76, behavior: "smooth" });
-  }
-  // The bottom of the deposit page, where the ways to pay and "Pay now" are. It
-  // waits a moment because the calendar resizes, and scrolls, on its own first.
-  var payScroll;
-  function scrollToPay() {
-    clearTimeout(payScroll);
-    payScroll = setTimeout(function () {
-      var frame = document.querySelector("#cal-embed iframe");
-      if (!frame) return;
-      var bottom = frame.getBoundingClientRect().bottom + window.pageYOffset;
-      window.scrollTo({ top: bottom - window.innerHeight + 16, behavior: "smooth" });
-    }, 350);
   }
   function watchCalendar(cal) {
     var ERROR_LINE = 24; // px each "This field is required." adds to the form
     var height = 0;
     var movedAt = 0;     // last time the calendar changed day, screen or times
     var missing = 0;     // red "required" lines showing now
-    var paying = false;  // on the deposit page
-    var loaded = false;  // the deposit page has stopped loading
-    var quiet;
+    var paying = false;  // on the deposit page, which is left alone: no notes, no scrolling
     function moved() { movedAt = Date.now(); }
-    // Loaded = nothing has changed for 4 seconds.
-    function payLoading() {
-      clearTimeout(quiet);
-      quiet = setTimeout(function () { loaded = true; }, 4000);
-    }
     function on(action, fn) {
       cal("on", { action: action, callback: function (e) { fn((e && e.detail && e.detail.data) || {}); } });
     }
-    function newPage() {
+    on("__routeChanged", function () {
       moved();
       missing = 0;
-      if (!paying) {
-        setCalNote("");
-      } else if (loaded) { // paid or canceled: show the next page from its top
-        paying = false;
-        clearTimeout(payScroll);
-        scrollToForm();
-      } else {
-        payLoading();
-        scrollToPay();
-      }
-    }
-    on("__routeChanged", newPage);
-    on("__iframeReady", newPage);
+      setCalNote("");
+    });
     on("slotsFetched", moved);
     on("navigatedToBooker", function () {
       moved();
@@ -572,13 +542,7 @@
       var grew = d.iframeHeight - height;
       var first = !height;
       height = d.iframeHeight;
-      if (paying) {
-        // While it loads, and when they switch between card, Apple Pay and so on.
-        if (!loaded || Math.abs(grew) > 80) scrollToPay();
-        if (!loaded) payLoading();
-        return;
-      }
-      if (first || Date.now() - movedAt < 1000) return;
+      if (first || paying || Date.now() - movedAt < 1000) return;
       var lines = Math.round(grew / ERROR_LINE);
       if (!lines || Math.abs(lines) > 6 || Math.abs(grew - lines * ERROR_LINE) > 2) return;
       var before = missing;
@@ -594,8 +558,6 @@
     on("bookingSuccessfulV2", function (d) {
       if (d.paymentRequired === false) return;
       paying = true;
-      loaded = false;
-      clearTimeout(quiet);
       setCalNote("");
     });
   }
