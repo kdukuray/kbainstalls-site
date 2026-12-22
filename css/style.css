@@ -151,7 +151,7 @@ p { margin: 0 0 1em; }
 .step h3 { font-size: 1.35rem; margin-bottom: 6px; }
 .step .hint { color: var(--muted); margin-bottom: 18px; }
 
-.choices { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.choices { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (min-width: 720px) { .choices-3 { grid-template-columns: repeat(3, 1fr); } }
 .choices-1 { grid-template-columns: 1fr; }
 .choice {
@@ -163,7 +163,7 @@ p { margin: 0 0 1em; }
 }
 .choice:hover { border-color: var(--ink-2); }
 .choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
-.choice .sub { font-weight: 500; font-size: .88rem; color: var(--muted); white-space: nowrap; }
+.choice .sub { font-weight: 500; font-size: .88rem; color: var(--muted);  }
 .choice[hidden] { display: none; }
 .choice:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); background: var(--card); }
 
@@ -210,15 +210,43 @@ p { margin: 0 0 1em; }
 .bill tr.total td { border-top: 1px solid var(--line); padding-top: 8px; font-weight: 800; }
 .bill tr.deposit td { color: var(--accent); font-weight: 800; }
 
-#cal-embed { min-height: 520px; width: 100%; overflow: auto; border-top: 1px solid var(--line); margin: 0 -20px; width: calc(100% + 40px); }
-@media (min-width: 720px) { #cal-embed { margin: 0 -32px; width: calc(100% + 64px); } }
-.cal-note { font-weight: 700; margin-bottom: 14px; }
-.cal-note.pinned { position: sticky; top: 72px; z-index: 5; box-shadow: var(--shadow); }
-.cal-note .link-btn { color: var(--ink); font-weight: 700; }
+/* Checkout: day, time, details, deposit */
+#checkout { border-top: 1px solid var(--line); padding-top: 22px; }
+#checkout h4 { font-size: 1.1rem; margin: 0 0 10px; }
+.co-month { font-weight: 700; color: var(--muted); font-size: .9rem; margin: 0 0 8px; }
+.co-days { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; margin-bottom: 18px; }
+.co-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; margin-bottom: 26px; }
+.co-day, .co-time {
+  min-height: 48px; padding: 8px 6px; text-align: center;
+  background: #fff; border: 2px solid var(--line); border-radius: 10px;
+  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer;
+  transition: border-color .12s ease, background .12s ease;
+}
+.co-day { min-height: 60px; line-height: 1.2; }
+.co-day span { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.co-day strong { font-size: 1.2rem; }
+.co-day:hover, .co-time:hover { border-color: var(--ink-2); }
+.co-day[aria-pressed="true"], .co-time[aria-pressed="true"] { background: var(--black); border-color: var(--black); color: var(--cream); }
+.co-day[aria-pressed="true"] span { color: var(--cream-2); }
+.co-fields { display: grid; gap: 0 12px; }
+@media (min-width: 720px) { .co-fields { grid-template-columns: 1fr 1fr; } .co-fields .wide { grid-column: 1 / -1; } }
+.co-fields input {
+  width: 100%; min-height: 48px; padding: 10px 14px;
+  font: inherit; color: var(--ink); background: #fff;
+  border: 2px solid var(--line); border-radius: 10px;
+}
+#co-form .check { margin-bottom: 8px; }
+.co-cam-error { margin: 0 0 8px; }
+#co-form h4:not(:first-child) { margin-top: 26px; }
+#co-pay { min-height: 180px; margin-bottom: 16px; }
+#co-pay iframe { max-width: none; }
+.co-when, .co-taken { font-weight: 700; }
+.co-error { background: #fdecea; border: 1px solid #f2b8b5; color: #8c1d18; border-radius: 12px; padding: 12px 14px; font-weight: 600; }
+.co-submit { width: 100%; min-height: 56px; font-size: 1.1rem; }
+.co-fine { text-align: center; margin: 10px 0 0; }
+.test-banner { background: #b3261e; color: #fff; text-align: center; font-weight: 700; font-size: .92rem; padding: 10px 20px; }
 .field-error { margin: 6px 0 0; font-size: .9rem; font-weight: 600; color: #b3261e; }
-.field.missing select, .field.missing input[type="text"], .check.missing { border-color: #b3261e; }
-
-.cal-placeholder { margin: 24px 20px; padding: 32px 20px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; color: var(--muted); }
+.field.missing select, .field.missing input, .check.missing { border-color: #b3261e; }
 
 /* Dash cam cards */
 /* 3 per row; a last row of 2 is centered. */

@@ -1,29 +1,21 @@
 /*
- * KBA Installs site settings. This is the one file to edit for prices, areas,
- * promo codes and the Cal.com account. After changing any .js or .css file, raise its
+ * KBA Installs site settings. This is the one file to edit for prices, areas and
+ * promo codes. The booking backend reads it too, so publish both after a change. After changing any .js or .css file, raise its
  * ?v= number in index.html so browsers don't keep using their saved copy.
  */
 window.KBA_CONFIG = {
-  // Cal.com account username (cal.com/<username>). Each area is its own Cal.com
-  // link: cal.com/<username>/<slug>.
-  calUsername: "kbainstalls",
-  calOrigin: "https://app.cal.com",
-  // true: show the live Cal.com calendar. false: show a placeholder box instead.
-  calReady: true,
+  // Address of the booking backend. The test page has its own, at the same address as the page.
+  api: /(^|\.)kbainstalls\.com$/.test(window.location.hostname) ? "https://kba-booking.kbainstalls.workers.dev" : "",
 
   prices: { perCar: 100, hardwirePerCar: 30, deposit: 30 },
 
   // Promo codes, typed in the "Book with a promo code" box or sent as a link,
   // e.g. kbainstalls.com/?promo=EOY60. A code replaces the per-car price and the
   // deposit. Hardwire is included and there's no travel fee.
-  // Promo bookings use the area's own promo link in Cal.com (cal.com/<username>/
-  // <area>-promo), because the deposit amount is set there. If you change the
-  // deposit here, change it in Cal.com too. To end the promo, empty "codes": the
-  // promo code button disappears too.
+  // To end the promo, empty "codes": the promo code button disappears too.
   promo: {
     codes: { EOY60: 60, EOY65: 65, EOY70: 70, EOY75: 75 },
-    deposit: 25,
-    calSuffix: "-promo"
+    deposit: 25
   },
 
   minutesPerCar: 120,
@@ -64,16 +56,5 @@ window.KBA_CONFIG = {
     models: {
       "Ford": ["Fusion"]
     }
-  },
-
-  // Identifiers of the booking questions on each Cal.com link. The answers from
-  // the questions on this site are pre-filled into them. The dash cam checkbox
-  // (cam-in-hand) is left out on purpose: people check it themselves before paying.
-  calFields: {
-    cars: "cars",
-    vehicles: "vehicles",
-    hardwire: "hardwire",
-    hardwireKit: "hardwire-kit",
-    promo: "promo" // only on the promo links
   }
 };

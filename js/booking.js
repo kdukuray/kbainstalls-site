@@ -1,4 +1,4 @@
-/* KBA Installs booking flow: the questions, then the Cal.com calendar for the area. */
+/* KBA Installs booking flow: the questions, then the times and deposit (js/checkout.js). */
 (function () {
   "use strict";
 
@@ -116,7 +116,7 @@
     current = name;
     $$(".step").forEach(function (s) { s.classList.toggle("active", s.dataset.step === name); });
     var n = Number($('.step[data-step="' + name + '"]').dataset.n);
-    $("#step-label").textContent = name === "book" ? "Last step" : "Step " + n + " of 6";
+    $("#step-label").textContent = name === "done" ? "Booked" : name === "book" ? "Last step" : "Step " + n + " of 6";
     $$(".progress span").forEach(function (bar, i) { bar.classList.toggle("on", i < n); });
     if (name === "cars") limitCars();
     if (name === "vehicles") renderVehicles();
@@ -426,7 +426,7 @@
     show("book", true);
   });
 
-  // ---------- 6. Summary and calendar ----------
+  // ---------- 6. Summary, time and deposit ----------
   function renderBooking() {
     var a = areaById(state.area);
     var p = prices;
@@ -471,128 +471,33 @@
       return '<tr class="' + r[2] + '"><td>' + r[0] + "</td><td>" + r[1] + "</td></tr>";
     }).join("");
 
-    mountCalendar(a);
+    mountCheckout(a);
   }
 
-  function calPrefill() {
-    var f = cfg.calFields;
-    var c = {
-      layout: "month_view",
-      theme: "light",
-      duration: String(state.cars * cfg.minutesPerCar)
-    };
-    c[f.cars] = String(state.cars);
-    c[f.vehicles] = state.list.map(function (car, i) {
-      var line = (state.cars > 1 ? "Car " + (i + 1) + ": " : "") + car.name;
-      return car.blocked ? line + " (no hardwire on this car)" : line;
-    }).join("\n");
-    c[f.hardwire] = state.hardwire ? "Yes" : "No";
-    if (state.kit) c[f.hardwireKit] = "true";
-    if (promo) c[f.promo] = promo.code + " (" + money(promo.perCar) + " per car)";
-    return c;
+  // ---------- Times, details and deposit ----------
+  function mountCheckout(a) {
+    window.KBA_CHECKOUT.mount(document.getElementById("checkout"), {
+      area: a.id, areaLabel: a.label, cars: state.cars, minutes: state.cars * cfg.minutesPerCar,
+      vehicles: state.list.map(function (c) { return { year: c.year, make: c.make, model: c.model }; }),
+      hardwire: Boolean(state.hardwire), kit: state.kit, promo: promo ? promo.code : null, deposit: prices.deposit
+    }, booked);
   }
-
-  // ---------- Inside the calendar ----------
-  // The form and the deposit page belong to Cal.com, so this page can't see into
-  // them. It goes by what the calendar reports: its height, and when it moves on.
-  var calNote = document.getElementById("cal-note");
-  // pinned: stays on screen while they scroll. showMe: adds a button up to the red boxes.
-  function setCalNote(text, pinned, showMe) {
-    if (!calNote) return; // an older saved copy of the page
-    calNote.textContent = text;
-    calNote.hidden = !text;
-    calNote.classList.toggle("pinned", Boolean(pinned));
-    if (!showMe) return;
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "link-btn";
-    b.textContent = "Show me";
-    b.addEventListener("click", scrollToForm);
-    calNote.appendChild(b);
-  }
-  // The top of the form, just under the site header and the note.
-  function scrollToForm() {
-    var note = calNote && !calNote.hidden ? calNote.offsetHeight + 14 : 0;
-    var top = document.getElementById("cal-embed").getBoundingClientRect().top;
-    window.scrollTo({ top: top + window.pageYOffset - note - 76, behavior: "smooth" });
-  }
-  function watchCalendar(cal) {
-    var ERROR_LINE = 24; // px each "This field is required." adds to the form
-    var height = 0;
-    var movedAt = 0;     // last time the calendar changed day, screen or times
-    var missing = 0;     // red "required" lines showing now
-    var paying = 0;      // when the deposit page opened (0 = not on it). Never scroll there.
-    function moved() { movedAt = Date.now(); }
-    function on(action, fn) {
-      cal("on", { action: action, callback: function (e) { fn((e && e.detail && e.detail.data) || {}); } });
-    }
-    on("__routeChanged", function () {
-      moved();
-      missing = 0;
-      // Opening the deposit page counts as a change too, so keep its note for that one.
-      if (!paying || Date.now() - paying > 8000) setCalNote("");
-    });
-    on("slotsFetched", moved);
-    on("navigatedToBooker", function () {
-      moved();
-      height = missing = 0;
-      paying = 0;
-      setCalNote("");
-    });
-    on("__dimensionChanged", function (d) {
-      var grew = d.iframeHeight - height;
-      var first = !height;
-      height = d.iframeHeight;
-      if (first || paying || Date.now() - movedAt < 1000) return;
-      var lines = Math.round(grew / ERROR_LINE);
-      if (!lines || Math.abs(lines) > 6 || Math.abs(grew - lines * ERROR_LINE) > 2) return;
-      var before = missing;
-      missing = Math.max(0, missing + lines);
-      if (missing && !before) {
-        // Everything they fill in is at the top of the form, so go there.
-        setCalNote("Something's missing. Fill in the boxes marked in red. ", true, true);
-        scrollToForm();
-      } else if (!missing && before) {
-        setCalNote("Thanks, that's everything. Now press Pay to book.");
-      }
-    });
-    on("bookingSuccessfulV2", function (d) {
-      if (d.paymentRequired === false) return;
-      paying = Date.now();
-      setCalNote("Scroll down to pay your $" + (promo ? cfg.promo.deposit : cfg.prices.deposit) +
-        " deposit. Your time is only saved once it's paid.", true);
-    });
-  }
-  var calLoaded = false;
-  function mountCalendar(a) {
-    var box = document.getElementById("cal-embed");
-    box.innerHTML = "";
-    setCalNote("");
-    var calLink = cfg.calUsername + "/" + a.id + (promo ? cfg.promo.calSuffix : "");
-
-    if (!cfg.calReady) {
-      var ph = document.createElement("div");
-      ph.className = "cal-placeholder";
-      ph.innerHTML = "<strong>The booking calendar goes here.</strong><br>" +
-        "It will show " + escapeHtml(a.label) + " times only, from cal.com/" + escapeHtml(calLink) + ".";
-      box.appendChild(ph);
-      return;
-    }
-
-    if (!calLoaded) {
-      /* Cal.com embed loader (from Cal.com's embed snippet). */
-      (function (C, A, L) { var p = function (a, ar) { a.q.push(ar); }; var d = C.document; C.Cal = C.Cal || function () { var cal = C.Cal; var ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { var api = function () { p(api, arguments); }; var namespace = ar[1]; api.q = api.q || []; if (typeof namespace === "string") { cal.ns[namespace] = cal.ns[namespace] || api; p(cal.ns[namespace], ar); p(cal, ["initNamespace", namespace]); } else p(cal, ar); return; } p(cal, ar); }; })(window, cfg.calOrigin + "/embed/embed.js", "init");
-      window.Cal("init", "kba", { origin: cfg.calOrigin });
-      window.Cal.ns.kba("ui", { hideEventTypeDetails: true, layout: "month_view", theme: "light", cssVarsPerTheme: { light: { "cal-brand": "#0a0a0a" } } });
-      watchCalendar(window.Cal.ns.kba);
-      calLoaded = true;
-    }
-
-    var mount = document.createElement("div");
-    mount.id = "cal-mount-" + Date.now();
-    mount.style.width = "100%";
-    box.appendChild(mount);
-    window.Cal.ns.kba("inline", { elementOrSelector: "#" + mount.id, calLink: calLink, config: calPrefill() });
+  // The last screen, once the deposit is paid and the time is booked.
+  function booked(b) {
+    var c = window.KBA_CHECKOUT;
+    var rows = [
+      ["When", c.longDay(b.start) + "\n" + c.clock(b.start) + " to " + c.clock(c.ends(b.start, b.minutes))],
+      ["Where", b.address],
+      ["Deposit paid", money(b.deposit)],
+      ["Due at the install", money(b.balance)]
+    ];
+    $("#done-list").innerHTML = rows.map(function (r) {
+      return "<dt>" + r[0] + "</dt><dd>" + escapeHtml(r[1]).replace(/\n/g, "<br>") + "</dd>";
+    }).join("");
+    $("#done-email").textContent = b.email;
+    history.length = 0;
+    show("done", false);
+    scrollToFlow();
   }
 
   function escapeHtml(s) {
@@ -604,7 +509,23 @@
   // ---------- Start ----------
   // Coming back from the dash cams page: index.html?area=queens#book
   var startArea = new URLSearchParams(window.location.search).get("area");
-  if (startArea && areaById(startArea)) {
+  var backFromPaying = window.KBA_CHECKOUT.returning();
+  if (backFromPaying) {
+    // Back from Cash App or their bank: finish the booking.
+    $("#finishing-again").addEventListener("click", function () { show("area", false); });
+    show("finishing", false);
+    root.scrollIntoView({ block: "start" });
+    backFromPaying.then(function (r) {
+      if (r.state === "booked") return booked(r.booking);
+      $("#finishing-text").textContent = r.why === "taken"
+        ? "Sorry, someone just booked that time. You weren't charged. Please start again and pick another one."
+        : "The payment didn't go through, so nothing was booked. You weren't charged.";
+      $("#finishing-again").hidden = false;
+    }).catch(function () {
+      $("#finishing-text").textContent = "We lost the connection. Check your email: if you got a booking email from us, you're all set.";
+      $("#finishing-again").hidden = false;
+    });
+  } else if (startArea && areaById(startArea)) {
     state.area = startArea;
     current = "area";
     press($$("[data-area]"), $('[data-area="' + startArea + '"]'));

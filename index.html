@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 
@@ -172,16 +172,60 @@
 
           <!-- 6. Pick a time -->
           <div class="step" data-step="book" data-n="6">
-            <h3>Pick a time</h3>
+            <h3>Pick a time and pay your deposit</h3>
             <p class="hint" id="book-hint"></p>
             <div class="summary">
               <div class="summary-box"><dl id="summary-list"></dl></div>
               <div class="summary-box"><table class="bill" id="bill"></table></div>
             </div>
-            <p class="muted small">Pick a time below. Then enter your name, <strong>phone number</strong> and the <strong>address where we'll do the install</strong> (we come to you), and pay the <span data-price="deposit">$30</span> deposit (Apple Pay on iPhone, card or Cash App Pay). <strong>Your time is only saved once the deposit is paid.</strong> We'll email you once we confirm your booking. If we can't make it, your <span data-price="deposit">$30</span> is refunded automatically.</p>
-            <div class="step-actions" style="margin-top:0;margin-bottom:16px"><button type="button" class="link-btn" data-back>Change my answers</button></div>
-            <p class="note cal-note" id="cal-note" role="status" hidden></p>
-            <div id="cal-embed"></div>
+            <div class="step-actions" style="margin-top:0;margin-bottom:20px"><button type="button" class="link-btn" data-back>Change my answers</button></div>
+
+            <div id="checkout">
+              <p class="note co-taken" id="co-taken" role="alert" hidden></p>
+              <h4 id="co-days-title">Pick a day</h4>
+              <div id="co-days"></div>
+
+              <div id="co-times-block" hidden>
+                <h4 id="co-times-title">Pick a time</h4>
+                <div class="co-times" id="co-times"></div>
+              </div>
+
+              <form id="co-form" novalidate hidden>
+                <h4>Your details</h4>
+                <div class="co-fields">
+                  <div class="field"><label for="co-name">Name</label><input type="text" id="co-name" maxlength="80" autocomplete="name" aria-describedby="co-name-error"><p class="field-error" id="co-name-error" hidden></p></div>
+                  <div class="field"><label for="co-phone">Phone number</label><input type="tel" id="co-phone" maxlength="24" autocomplete="tel" inputmode="tel" aria-describedby="co-phone-error"><p class="field-error" id="co-phone-error" hidden></p></div>
+                  <div class="field wide"><label for="co-email">Email</label><input type="email" id="co-email" maxlength="120" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="co-email-error"><p class="field-error" id="co-email-error" hidden></p></div>
+                  <div class="field wide"><label for="co-address">Address where we'll do the install</label><input type="text" id="co-address" maxlength="200" autocomplete="street-address" placeholder="Street, city, ZIP" aria-describedby="co-address-error"><p class="field-error" id="co-address-error" hidden></p></div>
+                  <div class="field wide"><label for="co-notes">Anything else? <span class="muted">(optional)</span></label><input type="text" id="co-notes" maxlength="400" placeholder="e.g. parked on the street out front"></div>
+                </div>
+                <label class="check"><input type="checkbox" id="co-cam"> <span>I have my dash cam and I'll have it with me at the install.</span></label>
+                <p class="field-error co-cam-error" id="co-cam-error" hidden></p>
+
+                <h4>Pay your <span data-price="deposit">$30</span> deposit</h4>
+                <p class="muted small">It comes off your total. We confirm every booking by email. If we can't make it, or you cancel more than 1 hour before, you get it back.</p>
+                <div id="co-pay"></div>
+                <p class="note co-when" id="co-when"></p>
+                <p class="co-error" id="co-error" role="alert" hidden></p>
+                <button type="submit" class="btn btn-primary co-submit" id="co-submit">Pay and book</button>
+                <p class="muted small co-fine">Your time is only booked once the deposit is paid.</p>
+              </form>
+            </div>
+          </div>
+
+          <!-- Back from paying in Cash App or at a bank -->
+          <div class="step" data-step="finishing" data-n="6">
+            <h3>Finishing your booking</h3>
+            <p id="finishing-text" role="status">One moment, don't close this page…</p>
+            <button type="button" class="btn btn-primary" id="finishing-again" hidden>Start again</button>
+          </div>
+
+          <!-- Booked -->
+          <div class="step" data-step="done" data-n="6">
+            <h3>Thanks! Your deposit is paid.</h3>
+            <p>We'll check your booking and send a confirmation to <strong id="done-email"></strong>.</p>
+            <div class="summary-box"><dl id="done-list"></dl></div>
+            <p class="muted small" style="margin:14px 0 0">If we can't make it, your deposit is refunded automatically.</p>
           </div>
 
         </div>
@@ -197,8 +241,9 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=3"></script>
+<script src="js/config.js?v=4"></script>
 <script src="js/cars.js?v=2"></script>
-<script src="js/booking.js?v=7"></script>
+<script src="js/checkout.js?v=1"></script>
+<script src="js/booking.js?v=8"></script>
 </body>
 </html>
