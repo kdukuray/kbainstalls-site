@@ -200,11 +200,19 @@ p { margin: 0 0 1em; }
 .cal-placeholder { margin: 24px 20px; padding: 32px 20px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; color: var(--muted); }
 
 /* Dash cam cards */
+/* 3 per row; a last row of 2 is centered. */
+@media (min-width: 720px) {
+  .cam-grid { grid-template-columns: repeat(6, 1fr); }
+  .cam-grid > * { grid-column: span 2; }
+  .cam-grid > :nth-child(3n + 1):nth-last-child(2) { grid-column: 2 / span 2; }
+}
 .cam-card { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-.cam-card .video { position: relative; aspect-ratio: 16 / 9; background: #111; color: var(--cream-2); display: grid; place-items: center; text-align: center; font-size: .95rem; }
-.cam-card .video iframe, .cam-card .video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.cam-card .photo { background: #fff; border-bottom: 1px solid var(--line); }
+.cam-card .photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
 .cam-card .body { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-.cam-card .body p { margin: 0; color: var(--ink-2); }
+.cam-card .body h3 { margin: 0; }
+.cam-card .body ul { margin: 0 0 6px; padding-left: 1.15em; color: var(--ink-2); }
+.cam-card .body li + li { margin-top: 5px; }
 .cam-card .btn { margin-top: auto; align-self: flex-start; }
 .kit-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .kit-card > div { flex: 1 1 320px; }

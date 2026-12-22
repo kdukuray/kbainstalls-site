@@ -42,17 +42,19 @@ window.KBA_CONFIG = {
   ],
 
   // Dash cam dropdown. "Other" (with a text box) is always added at the end.
-  // The 3 we recommend (dashcams.html) come first.
+  // The ones we recommend (dashcams.html) come first.
   dashcams: [
     "VIOFO A229 Plus",
     "Vantrue S1 Pro Max",
     "WOLFBOX G850 Pro (mirror)",
+    "REDTIGER F7NP",
+    "REDTIGER F17 (with inside camera)",
     "VIOFO A229 Pro",
     "VIOFO A119 Mini 2",
     "Garmin (any model)",
     "Nextbase (any model)",
     "Vantrue N4 Pro / N4",
-    "REDTIGER (any model)",
+    "REDTIGER (other model)",
     "Rove R2-4K / R3",
     "70mai (any model)",
     "BlackVue (any model)",
