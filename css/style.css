@@ -66,6 +66,9 @@ p { margin: 0 0 1em; }
 .nav .nav-hide-sm { display: none; }
 @media (min-width: 720px) { .nav .nav-hide-sm { display: inline; } }
 
+/* Promo link banner */
+.promo-banner { background: var(--accent-soft); color: var(--ink); text-align: center; font-weight: 700; padding: 12px 20px; }
+
 /* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;

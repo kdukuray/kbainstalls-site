@@ -11,6 +11,18 @@ window.KBA_CONFIG = {
   calReady: true,
 
   prices: { perCar: 100, hardwirePerCar: 30, deposit: 30 },
+
+  // Promo links, e.g. kbainstalls.com/?promo=EOY60. A code replaces the per-car
+  // price and the deposit, and drops the travel fee. Hardwire still costs extra.
+  // Promo bookings use the area's own promo link in Cal.com (cal.com/<username>/
+  // <area>-promo), because the deposit amount is set there. If you change the
+  // deposit here, change it in Cal.com too. To end the promo, empty "codes".
+  promo: {
+    codes: { EOY60: 60, EOY65: 65, EOY70: 70, EOY75: 75 },
+    deposit: 25,
+    calSuffix: "-promo"
+  },
+
   minutesPerCar: 120,
   // 3 cars (6 hours) just fits the morning areas' hours in Cal.com (8 AM - 2 PM).
   // If those hours get shorter, lower this to 2.
@@ -77,6 +89,7 @@ window.KBA_CONFIG = {
     vehicles: "vehicles",
     hardwire: "hardwire",
     camInHand: "cam-in-hand",
-    hardwireKit: "hardwire-kit"
+    hardwireKit: "hardwire-kit",
+    promo: "promo" // only on the promo links
   }
 };

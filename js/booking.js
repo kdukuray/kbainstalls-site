@@ -19,6 +19,42 @@
     return null;
   };
 
+  // ---------- Promo code ----------
+  // From the link (?promo=EOY60), kept for the visit so it survives a trip to
+  // the dash cams page. promo is null, or { code, perCar, deposit }.
+  var promo = (function () {
+    var KEY = "kba-promo";
+    var asked = new URLSearchParams(window.location.search).get("promo");
+    try {
+      if (asked) window.sessionStorage.setItem(KEY, asked);
+      else asked = window.sessionStorage.getItem(KEY);
+    } catch (e) { /* storage is off: the link alone still works */ }
+    if (!asked) return null;
+    var code = asked.trim().toUpperCase();
+    var codes = (cfg.promo && cfg.promo.codes) || {};
+    var valid = Object.prototype.hasOwnProperty.call(codes, code);
+    var banner = document.getElementById("promo-banner");
+    banner.hidden = false;
+    if (!valid) {
+      banner.textContent = "That promo code isn't active, so you're seeing our regular prices.";
+      return null;
+    }
+    var p = { code: code, perCar: codes[code], deposit: cfg.promo.deposit };
+    banner.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car with a " +
+      money(p.deposit) + " deposit. You pay the rest at the install.";
+    return p;
+  })();
+  var prices = {
+    perCar: promo ? promo.perCar : cfg.prices.perCar,
+    hardwirePerCar: cfg.prices.hardwirePerCar,
+    deposit: promo ? promo.deposit : cfg.prices.deposit
+  };
+  function travelFee(a) { return promo ? 0 : a.travelFee || 0; }
+  if (promo) {
+    $$("[data-price]", document).forEach(function (el) { el.textContent = money(prices[el.dataset.price]); });
+    $$("[data-no-promo]", document).forEach(function (el) { el.hidden = true; });
+  }
+
   // ---------- Step navigation ----------
   function show(name, remember) {
     if (remember && current) history.push(current);
@@ -52,10 +88,10 @@
     b.className = "choice";
     b.dataset.area = a.id;
     b.textContent = a.label;
-    if (a.travelFee) {
+    if (travelFee(a)) {
       var fee = document.createElement("span");
       fee.className = "sub";
-      fee.textContent = "+" + money(a.travelFee) + " travel fee";
+      fee.textContent = "+" + money(travelFee(a)) + " travel fee";
       b.appendChild(fee);
     }
     b.addEventListener("click", function () {
@@ -334,7 +370,7 @@
   // ---------- 6. Summary and calendar ----------
   function renderBooking() {
     var a = areaById(state.area);
-    var p = cfg.prices;
+    var p = prices;
     var install = state.cars * p.perCar;
     var hw = state.hardwire ? state.hwCars * p.hardwirePerCar : 0;
     var blockedCount = state.cars - state.hwCars;
@@ -348,7 +384,7 @@
         ? "Standard (we don't hardwire " + (state.cars === 1 ? "this car)" : "these cars)")
         : "Standard";
     }
-    var travel = a.travelFee || 0;
+    var travel = travelFee(a);
     var total = install + hw + travel;
 
     $("#book-hint").textContent = "Showing open times for " + a.label + " (New York time).";
@@ -365,7 +401,7 @@
     }).join("");
 
     var bill = [
-      ["Install, " + state.cars + " × " + money(p.perCar), money(install), ""]
+      ["Install, " + state.cars + " × " + money(p.perCar) + (promo ? " (" + promo.code + ")" : ""), money(install), ""]
     ];
     if (state.hardwire) bill.push(["Hardwire, " + state.hwCars + " × " + money(p.hardwirePerCar), money(hw), ""]);
     if (travel) bill.push(["Travel fee, " + a.label, money(travel), ""]);
@@ -395,6 +431,7 @@
     c[f.hardwire] = state.hardwire ? "Yes" : "No";
     c[f.camInHand] = "true";
     if (state.kit) c[f.hardwireKit] = "true";
+    if (promo) c[f.promo] = promo.code + " (" + money(promo.perCar) + " per car)";
     return c;
   }
 
@@ -402,7 +439,7 @@
   function mountCalendar(a) {
     var box = document.getElementById("cal-embed");
     box.innerHTML = "";
-    var calLink = cfg.calUsername + "/" + a.id;
+    var calLink = cfg.calUsername + "/" + a.id + (promo ? cfg.promo.calSuffix : "");
 
     if (!cfg.calReady) {
       var ph = document.createElement("div");
