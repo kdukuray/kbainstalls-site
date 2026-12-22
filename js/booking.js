@@ -46,10 +46,25 @@
       return null;
     }
     var p = { code: code, perCar: promoCodes[code], deposit: cfg.promo.deposit };
+    // Forgets the code and reloads the page with the regular prices.
+    function addRemove(el) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "link-btn promo-remove";
+      b.textContent = "Remove";
+      b.setAttribute("aria-label", "Remove promo code");
+      b.addEventListener("click", function () {
+        try { window.sessionStorage.removeItem(KEY); } catch (e) { /* nothing was saved */ }
+        window.location.replace("./");
+      });
+      el.appendChild(b);
+    }
     banner.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car, hardwire included, with a " +
-      money(p.deposit) + " deposit. You pay the rest at the install.";
+      money(p.deposit) + " deposit. You pay the rest at the install. ";
+    addRemove(banner);
     if (note) { // missing if the browser saved an older copy of the page
-      note.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car, hardwire included.";
+      note.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car, hardwire included. ";
+      addRemove(note);
       note.hidden = false;
     }
     return p;
