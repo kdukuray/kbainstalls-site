@@ -1,6 +1,7 @@
 /*
  * KBA Installs site settings. This is the one file to edit for prices, areas,
- * the dash cam list and the Cal.com account.
+ * promo codes and the Cal.com account. After changing any .js or .css file, raise its
+ * ?v= number in index.html so browsers don't keep using their saved copy.
  */
 window.KBA_CONFIG = {
   // Cal.com account username (cal.com/<username>). Each area is its own Cal.com
@@ -43,26 +44,6 @@ window.KBA_CONFIG = {
     { id: "brooklyn",    label: "Brooklyn" }
   ],
 
-  // Dash cam dropdown. "Other" (with a text box) is always added at the end.
-  // The ones we recommend (dashcams.html) come first.
-  dashcams: [
-    "VIOFO A229 Plus",
-    "Vantrue S1 Pro Max",
-    "WOLFBOX G850 Pro (mirror)",
-    "REDTIGER F7NP",
-    "REDTIGER F17 (with inside camera)",
-    "VIOFO A229 Pro",
-    "VIOFO A119 Mini 2",
-    "Garmin (any model)",
-    "Nextbase (any model)",
-    "Vantrue N4 Pro / N4",
-    "REDTIGER (other model)",
-    "Rove R2-4K / R3",
-    "70mai (any model)",
-    "BlackVue (any model)",
-    "Wolfbox (any model)"
-  ],
-
   // Car question. The full list of makes and models is in js/cars.js. These
   // makes are also shown at the top of the make dropdown.
   popularMakes: [
@@ -88,7 +69,6 @@ window.KBA_CONFIG = {
   // Identifiers of the booking questions on each Cal.com link. The answers from
   // the questions on this site are pre-filled into them.
   calFields: {
-    dashcam: "dashcam",
     cars: "cars",
     vehicles: "vehicles",
     hardwire: "hardwire",

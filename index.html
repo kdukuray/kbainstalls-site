@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
 
@@ -66,7 +66,7 @@
     <div class="wrap">
       <h2>How it works</h2>
       <ol class="steps-list">
-        <li><h3>Tell us about your install</h3><p class="muted">Your area, your dash cam, your car, and whether you want it hardwired.</p></li>
+        <li><h3>Tell us about your install</h3><p class="muted">Your area, your car, and whether you want it hardwired.</p></li>
         <li><h3>Pick a time and pay <span data-price="deposit">$30</span></h3><p class="muted">Pick a time that works for you. We confirm every booking. If we can't make it, your <span data-price="deposit">$30</span> is refunded automatically.</p></li>
         <li><h3>We come to you</h3><p class="muted">At your address or a meeting spot. You pay the rest when the install is done.</p></li>
       </ol>
@@ -125,27 +125,6 @@
               <button type="button" class="choice" data-hascam="no">No, not yet<span class="sub">See the ones we recommend</span></button>
             </div>
             <div class="step-actions"><button type="button" class="link-btn" data-back>Back</button></div>
-          </div>
-
-          <!-- 2b. Which dash cam -->
-          <div class="step" data-step="model" data-n="2">
-            <h3>Which dash cam do you have?</h3>
-            <p class="hint">So we come prepared for your model.</p>
-            <div class="field">
-              <label for="cam-model">Dash cam model <span class="req">*</span></label>
-              <select id="cam-model" required>
-                <option value="">Choose your dash cam</option>
-              </select>
-            </div>
-            <div class="field" id="cam-other-wrap" hidden>
-              <label for="cam-other">Which one? <span class="req">*</span></label>
-              <input type="text" id="cam-other" maxlength="80" placeholder="Brand and model, e.g. Vantrue E1">
-            </div>
-            <label class="check"><input type="checkbox" id="cam-in-hand"> <span>I have my dash cam in hand. <span class="req">*</span></span></label>
-            <div class="step-actions">
-              <button type="button" class="link-btn" data-back>Back</button>
-              <button type="button" class="btn btn-primary" id="model-next" disabled>Continue</button>
-            </div>
           </div>
 
           <!-- 3. Cars -->
@@ -217,8 +196,8 @@
   </div>
 </footer>
 
-<script src="js/config.js"></script>
-<script src="js/cars.js"></script>
-<script src="js/booking.js"></script>
+<script src="js/config.js?v=2"></script>
+<script src="js/cars.js?v=2"></script>
+<script src="js/booking.js?v=2"></script>
 </body>
 </html>

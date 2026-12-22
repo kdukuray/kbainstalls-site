@@ -7,7 +7,7 @@
   if (!cfg || !root) return;
 
   var OTHER = "Other";
-  var state = { area: null, model: "", cars: null, vehicles: [], list: [], hwCars: 0, hardwire: null, kit: false };
+  var state = { area: null, cars: null, vehicles: [], list: [], hwCars: 0, hardwire: null, kit: false };
   var history = [];
   var current = null;
 
@@ -164,38 +164,9 @@
       if (b.dataset.hascam === "no") {
         window.location.href = "dashcams.html?area=" + encodeURIComponent(state.area);
       } else {
-        show("model", true);
+        show("cars", true);
       }
     });
-  });
-
-  // ---------- 2b. Which dash cam ----------
-  var modelSel = $("#cam-model");
-  var otherWrap = $("#cam-other-wrap");
-  var otherInput = $("#cam-other");
-  var inHand = $("#cam-in-hand");
-  var modelNext = $("#model-next");
-  cfg.dashcams.concat([OTHER]).forEach(function (m) {
-    var o = document.createElement("option");
-    o.value = m;
-    o.textContent = m;
-    modelSel.appendChild(o);
-  });
-  function modelText() {
-    return modelSel.value === OTHER ? otherInput.value.trim() : modelSel.value;
-  }
-  function checkModel() {
-    otherWrap.hidden = modelSel.value !== OTHER;
-    modelNext.disabled = !(modelText() && inHand.checked);
-  }
-  [modelSel, otherInput, inHand].forEach(function (el) {
-    el.addEventListener("input", checkModel);
-    el.addEventListener("change", checkModel);
-  });
-  modelNext.addEventListener("click", function () {
-    if (modelNext.disabled) return;
-    state.model = modelSel.value === OTHER ? "Other: " + modelText() : modelText();
-    show("cars", true);
   });
 
   // ---------- 3. Cars ----------
@@ -446,7 +417,6 @@
 
     var rows = [
       ["Area", a.label],
-      ["Dash cam", state.model],
       ["Cars", state.cars + (state.cars === 1 ? " car" : " cars") + " (about " + (state.cars * cfg.minutesPerCar / 60) + " hours)"],
       [state.cars === 1 ? "Car" : "Your cars", state.list.map(function (c) { return c.name; }).join("\n")],
       ["Install", installText]
@@ -478,7 +448,6 @@
       theme: "light",
       duration: String(state.cars * cfg.minutesPerCar)
     };
-    c[f.dashcam] = state.model;
     c[f.cars] = String(state.cars);
     c[f.vehicles] = state.list.map(function (car, i) {
       var line = (state.cars > 1 ? "Car " + (i + 1) + ": " : "") + car.name;
