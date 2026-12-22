@@ -218,19 +218,6 @@ p { margin: 0 0 1em; }
 .field-error { margin: 6px 0 0; font-size: .9rem; font-weight: 600; color: #b3261e; }
 .field.missing select, .field.missing input[type="text"], .check.missing { border-color: #b3261e; }
 
-/* The small window before the deposit */
-.pay-window { width: min(400px, calc(100vw - 32px)); padding: 26px 22px 20px; border: 0; border-radius: 18px; background: var(--card); color: var(--ink); box-shadow: 0 20px 60px rgba(0, 0, 0, .35); text-align: center; }
-.pay-window:not([open]) { display: none; }
-.pay-window::backdrop { background: rgba(0, 0, 0, .6); }
-.pay-window h3 { font-size: 1.35rem; }
-.pay-label { font-weight: 700; margin-bottom: 8px; }
-.pay-ways { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 20px; padding: 0; }
-.pay-ways li { padding: 8px 14px; border-radius: 999px; background: var(--accent-soft); font-weight: 700; }
-.pay-ways li[hidden] { display: none; }
-#pay-apple { background: var(--black); color: #fff; }
-.pay-window .btn { width: 100%; }
-.pay-window .small { margin: 12px 0 0; }
-
 .cal-placeholder { margin: 24px 20px; padding: 32px 20px; border: 2px dashed var(--line); border-radius: 12px; text-align: center; color: var(--muted); }
 
 /* Dash cam cards */
