@@ -20,8 +20,15 @@
   };
 
   // ---------- Promo code ----------
-  // From the link (?promo=EOY60), kept for the visit so it survives a trip to
-  // the dash cams page. promo is null, or { code, perCar, deposit }.
+  // From the "Book with a promo code" box or a link, both as ?promo=EOY60. Kept
+  // for the visit so it survives a trip to the dash cams page. promo is null, or
+  // { code, perCar, deposit }.
+  var promoCodes = (cfg.promo && cfg.promo.codes) || {};
+  // "eoy 60" -> "EOY60", or "" if it isn't an active code.
+  function promoCode(text) {
+    var code = String(text || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return Object.prototype.hasOwnProperty.call(promoCodes, code) ? code : "";
+  }
   var promo = (function () {
     var KEY = "kba-promo";
     var asked = new URLSearchParams(window.location.search).get("promo");
@@ -30,19 +37,49 @@
       else asked = window.sessionStorage.getItem(KEY);
     } catch (e) { /* storage is off: the link alone still works */ }
     if (!asked) return null;
-    var code = asked.trim().toUpperCase();
-    var codes = (cfg.promo && cfg.promo.codes) || {};
-    var valid = Object.prototype.hasOwnProperty.call(codes, code);
+    var code = promoCode(asked);
     var banner = document.getElementById("promo-banner");
+    var note = document.getElementById("promo-note");
     banner.hidden = false;
-    if (!valid) {
+    if (!code) {
       banner.textContent = "That promo code isn't active, so you're seeing our regular prices.";
       return null;
     }
-    var p = { code: code, perCar: codes[code], deposit: cfg.promo.deposit };
+    var p = { code: code, perCar: promoCodes[code], deposit: cfg.promo.deposit };
     banner.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car, hardwire included, with a " +
       money(p.deposit) + " deposit. You pay the rest at the install.";
+    note.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car, hardwire included.";
+    note.hidden = false;
     return p;
+  })();
+
+  // The box: a good code reloads the page with that promo on, at the booking steps.
+  // The button only shows while there are active codes and none is on yet.
+  (function () {
+    var open = document.getElementById("promo-open");
+    var form = document.getElementById("promo-form");
+    var input = document.getElementById("promo-code");
+    var error = document.getElementById("promo-error");
+    if (promo || !Object.keys(promoCodes).length) return;
+    open.hidden = false;
+    open.addEventListener("click", function () {
+      form.hidden = !form.hidden;
+      open.setAttribute("aria-expanded", String(!form.hidden));
+      if (form.hidden) return;
+      input.focus({ preventScroll: true });
+      form.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+    input.addEventListener("input", function () { error.textContent = ""; });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var code = promoCode(input.value);
+      if (code) {
+        window.location.href = "./?promo=" + code + "#book";
+      } else {
+        error.textContent = input.value.trim() ? "That code didn't work. Check it and try again." : "Type your promo code first.";
+        input.focus();
+      }
+    });
   })();
   var prices = {
     perCar: promo ? promo.perCar : cfg.prices.perCar,

@@ -12,11 +12,13 @@ window.KBA_CONFIG = {
 
   prices: { perCar: 100, hardwirePerCar: 30, deposit: 30 },
 
-  // Promo links, e.g. kbainstalls.com/?promo=EOY60. A code replaces the per-car
-  // price and the deposit. Hardwire is included and there's no travel fee.
+  // Promo codes, typed in the "Book with a promo code" box or sent as a link,
+  // e.g. kbainstalls.com/?promo=EOY60. A code replaces the per-car price and the
+  // deposit. Hardwire is included and there's no travel fee.
   // Promo bookings use the area's own promo link in Cal.com (cal.com/<username>/
   // <area>-promo), because the deposit amount is set there. If you change the
-  // deposit here, change it in Cal.com too. To end the promo, empty "codes".
+  // deposit here, change it in Cal.com too. To end the promo, empty "codes": the
+  // promo code button disappears too.
   promo: {
     codes: { EOY60: 60, EOY65: 65, EOY70: 70, EOY75: 75 },
     deposit: 25,
