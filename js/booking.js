@@ -40,18 +40,19 @@
       return null;
     }
     var p = { code: code, perCar: codes[code], deposit: cfg.promo.deposit };
-    banner.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car with a " +
+    banner.textContent = "Promo " + code + " is on: " + money(p.perCar) + " per car, hardwire included, with a " +
       money(p.deposit) + " deposit. You pay the rest at the install.";
     return p;
   })();
   var prices = {
     perCar: promo ? promo.perCar : cfg.prices.perCar,
-    hardwirePerCar: cfg.prices.hardwirePerCar,
+    hardwirePerCar: promo ? 0 : cfg.prices.hardwirePerCar,
     deposit: promo ? promo.deposit : cfg.prices.deposit
   };
   function travelFee(a) { return promo ? 0 : a.travelFee || 0; }
   if (promo) {
     $$("[data-price]", document).forEach(function (el) { el.textContent = money(prices[el.dataset.price]); });
+    $$("[data-promo-text]", document).forEach(function (el) { el.textContent = el.dataset.promoText; });
     $$("[data-no-promo]", document).forEach(function (el) { el.hidden = true; });
   }
 
@@ -338,7 +339,7 @@
         (blocked.length === 1 ? "it gets" : "they get") + " a standard install. Hardwire is only for your other " +
         (state.hwCars === 1 ? "car." : "cars.");
     }
-    $("#hw-yes-sub").textContent = blocked.length
+    $("#hw-yes-sub").textContent = promo ? "Included" : blocked.length
       ? "+$30 × " + state.hwCars + (state.hwCars === 1 ? " car" : " cars")
       : "+$30 per car";
   }
@@ -403,7 +404,8 @@
     var bill = [
       ["Install, " + state.cars + " × " + money(p.perCar) + (promo ? " (" + promo.code + ")" : ""), money(install), ""]
     ];
-    if (state.hardwire) bill.push(["Hardwire, " + state.hwCars + " × " + money(p.hardwirePerCar), money(hw), ""]);
+    if (state.hardwire && promo) bill.push(["Hardwire", "Included", ""]);
+    else if (state.hardwire) bill.push(["Hardwire, " + state.hwCars + " × " + money(p.hardwirePerCar), money(hw), ""]);
     if (travel) bill.push(["Travel fee, " + a.label, money(travel), ""]);
     bill.push(["Total", money(total), "total"]);
     bill.push(["Deposit today", money(p.deposit), "deposit"]);
