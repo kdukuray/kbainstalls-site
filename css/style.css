@@ -263,8 +263,17 @@ p { margin: 0 0 1em; }
 .cam-card .body ul { margin: 0 0 6px; padding-left: 1.15em; color: var(--ink-2); }
 .cam-card .body li + li { margin-top: 5px; }
 .cam-card .btn { margin-top: auto; align-self: flex-start; }
-.kit-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-.kit-card > div { flex: 1 1 320px; }
+.cam-kit { margin: 4px 0 0; font-size: .92rem; color: var(--ink-2); }
+#hardwire-kit { scroll-margin-top: 84px; }
+.kit-card h2 { font-size: 1.3rem; margin: 0 0 6px; }
+.kit-card h3 { font-size: 1.05rem; margin: 22px 0 8px; }
+.kit-card p { margin: 0; max-width: 44em; color: var(--ink-2); }
+.kit-card p + p { margin-top: 10px; }
+.kit-list { list-style: none; margin: 0; padding: 0; }
+.kit-list li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.kit-list li:last-child { border-bottom: 1px solid var(--line); }
+.kit-list span { display: block; color: var(--muted); font-size: .94rem; }
+.kit-list .btn { flex: none; }
 
 .cta-band { background: var(--black); color: var(--cream); border-radius: 18px; padding: 36px 24px; text-align: center; }
 .cta-band p { color: var(--cream-2); }
